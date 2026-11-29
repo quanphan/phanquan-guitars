@@ -12,36 +12,45 @@ import {
   Vector3,
 } from "three";
 import {
-  DEFAULT_3D_CAMERA,
   GUITAR_3D_SLOTS,
+  GUITAR_PREVIEW_STUDIO,
   assignMeshesToSlots,
+  frameGuitarCamera,
   guitar3dMaterialSignature,
 } from "../../data/wizardGuitar3d.js";
 
 const WOOD_SLOTS = new Set(["body", "top", "neck", "fretboard", "headstock"]);
 const COLOR_MAPS = new Set(["map"]);
 
-function poseForSide(side, camera) {
-  const poses = camera || DEFAULT_3D_CAMERA;
-  return side === "back" ? poses.back : poses.front;
-}
-
-function CameraRig({ side, resetNonce, cameraPoses }) {
-  const { camera, controls } = useThree();
-  useLayoutEffect(() => {
-    const pose = poseForSide(side, cameraPoses);
-    camera.position.set(...pose.position);
-    camera.near = 0.05;
-    camera.far = 40;
-    camera.updateProjectionMatrix();
-    if (controls) {
-      controls.target.set(...pose.target);
-      controls.update();
-    } else {
-      camera.lookAt(...pose.target);
-    }
-  }, [camera, controls, side, resetNonce, cameraPoses]);
-  return null;
+function applyFramedCamera(camera, controls, object, side, viewport) {
+  const box = new Box3().setFromObject(object);
+  const center = box.getCenter(new Vector3());
+  const size = box.getSize(new Vector3());
+  const framed = frameGuitarCamera({
+    width: viewport.width,
+    height: viewport.height,
+    fovDeg: camera.fov,
+    size,
+    side,
+  });
+  camera.position.set(
+    center.x + framed.direction[0] * framed.distance,
+    center.y + framed.direction[1] * framed.distance,
+    center.z + framed.direction[2] * framed.distance,
+  );
+  camera.near = Math.max(framed.distance / 80, 0.05);
+  camera.far = framed.distance * 10;
+  camera.updateProjectionMatrix();
+  if (controls) {
+    controls.target.copy(center);
+    controls.minDistance = framed.minDistance;
+    controls.maxDistance = framed.maxDistance;
+    controls.minPolarAngle = Math.PI * 0.16;
+    controls.maxPolarAngle = Math.PI * 0.84;
+    controls.update();
+  } else {
+    camera.lookAt(center);
+  }
 }
 
 function useTextureMap(urls) {
@@ -130,8 +139,13 @@ function applyIntent(material, slot, materials, textures) {
       material.map.repeat.set(repeat[0] || 1, repeat[1] || 1);
     }
   }
-  if (WOOD_SLOTS.has(slot) && finish?.color && /^#/i.test(finish.color)) {
-    material.color = new Color(finish.color);
+  const tint = intent?.tint || "";
+  if (WOOD_SLOTS.has(slot) && tint) {
+    material.color = new Color(tint);
+    material.vertexColors = false;
+    if (intent?.replaceAlbedo) {
+      material.map = null;
+    }
   }
   if (WOOD_SLOTS.has(slot) && finish?.sheenPreset) {
     material.roughness = finish.sheenPreset.roughness;
@@ -147,21 +161,30 @@ function applyIntent(material, slot, materials, textures) {
   material.needsUpdate = true;
 }
 
-function GuitarModel({ model, materials }) {
-  const invalidate = useThree((state) => state.invalidate);
+function GuitarModel({ model, materials, side, resetNonce, landscape }) {
+  const { camera, controls, size, invalidate } = useThree();
   const gltf = useGLTF(model.url);
   const textures = useTextureMap(collectMapUrls(materials));
   const signature = guitar3dMaterialSignature(materials);
   const clone = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
 
   useLayoutEffect(() => {
-    const box = new Box3().setFromObject(clone);
-    const size = box.getSize(new Vector3());
-    const center = box.getCenter(new Vector3());
-    clone.position.sub(center);
-    const longest = Math.max(size.x, size.y, size.z, 0.0001);
+    clone.position.set(0, 0, 0);
+    clone.rotation.set(0, 0, 0);
+    clone.scale.set(1, 1, 1);
+    clone.updateMatrixWorld(true);
+    const unscaled = new Box3().setFromObject(clone);
+    const meshSize = unscaled.getSize(new Vector3());
+    const longest = Math.max(meshSize.x, meshSize.y, meshSize.z, 0.0001);
     clone.scale.setScalar(1.7 / longest);
-  }, [clone]);
+    clone.rotation.z = landscape ? -Math.PI / 2 : 0;
+    clone.updateMatrixWorld(true);
+    const framed = new Box3().setFromObject(clone);
+    clone.position.sub(framed.getCenter(new Vector3()));
+    clone.updateMatrixWorld(true);
+    applyFramedCamera(camera, controls, clone, side, size);
+    invalidate();
+  }, [clone, camera, controls, side, landscape, resetNonce, size.width, size.height, invalidate]);
 
   useLayoutEffect(() => {
     const names = [];
@@ -188,18 +211,17 @@ function GuitarModel({ model, materials }) {
 function StudioLights() {
   return (
     <>
-      <hemisphereLight args={["#f3ead8", "#1a1612", 0.55]} />
-      <directionalLight position={[2.4, 3.2, 2.1]} intensity={1.35} color="#fff4e5" />
-      <directionalLight position={[-2.2, 1.4, 1.2]} intensity={0.35} color="#9bb7ff" />
-      <directionalLight position={[0.2, 1.6, -2.4]} intensity={0.45} color="#ffe8c8" />
+      <hemisphereLight args={["#fff6ea", "#8a8176", 0.85]} />
+      <directionalLight position={[2.2, 3.4, 2.4]} intensity={1.15} color="#fff8ee" />
+      <directionalLight position={[-2.4, 1.2, 1.1]} intensity={0.42} color="#c9d4e8" />
+      <directionalLight position={[0.1, 1.8, -2.2]} intensity={0.38} color="#ffe8c8" />
     </>
   );
 }
 
-export default function Guitar3dCanvas({ scene, side, onResetReady }) {
+export default function Guitar3dCanvas({ scene, side, landscape = false, onResetReady }) {
   const controlsRef = useRef(null);
   const [resetNonce, setResetNonce] = useState(0);
-  const cameraPoses = scene.model?.camera || DEFAULT_3D_CAMERA;
 
   useEffect(() => {
     onResetReady?.(() => setResetNonce((value) => value + 1));
@@ -217,11 +239,12 @@ export default function Guitar3dCanvas({ scene, side, onResetReady }) {
         powerPreference: "default",
         failIfMajorPerformanceCaveat: false,
       }}
-      camera={{ fov: 32, position: poseForSide(side, cameraPoses).position, near: 0.05, far: 40 }}
+      camera={{ fov: 32, position: [0.7, 0.2, 3.4], near: 0.05, far: 40 }}
       onCreated={({ gl }) => {
-        gl.setClearColor("#0c0c0c", 1);
+        gl.setClearColor(GUITAR_PREVIEW_STUDIO, 1);
       }}
     >
+      <color attach="background" args={[GUITAR_PREVIEW_STUDIO]} />
       <StudioLights />
       <OrbitControls
         ref={controlsRef}
@@ -229,15 +252,21 @@ export default function Guitar3dCanvas({ scene, side, onResetReady }) {
         enablePan={false}
         enableDamping
         dampingFactor={0.08}
-        minDistance={1.15}
-        maxDistance={3.2}
-        minPolarAngle={Math.PI * 0.28}
-        maxPolarAngle={Math.PI * 0.62}
+        minDistance={0.6}
+        maxDistance={12}
+        minPolarAngle={Math.PI * 0.16}
+        maxPolarAngle={Math.PI * 0.84}
         rotateSpeed={0.72}
         zoomSpeed={0.7}
       />
-      <GuitarModel model={scene.model} materials={scene.materials} />
-      <CameraRig side={side} resetNonce={resetNonce} cameraPoses={cameraPoses} />
+      <GuitarModel
+        key={scene.model.url}
+        model={scene.model}
+        materials={scene.materials}
+        side={side}
+        landscape={landscape}
+        resetNonce={resetNonce}
+      />
     </Canvas>
   );
 }

@@ -1,6 +1,6 @@
 import { optionDescription, optionLabel, wizardOptionLabel } from "./wizardCatalog.js";
 import { isCustomScale, isValidFretCountSelection, parsePositiveFretCount, scaleDisplayValue } from "./wizardScaleAttributes.js";
-import { isCustomerSuppliedParts, optionIdEquals } from "./wizardSelection.js";
+import { isCustomerSuppliedParts, isNoneTopOption, optionIdEquals } from "./wizardSelection.js";
 import { usesSecondaryBodyWood, usesSecondaryNeckWood } from "./wizardSeriesConstruction.js";
 
 function stringCountLabel(option, t, language) {
@@ -50,6 +50,7 @@ export function buildLiveConfigGroups(builder, t, language) {
       description: optionDescription(option, language),
       image: typeof option.image === "string" ? option.image : "",
       swatch: typeof option.swatch === "string" ? option.swatch : "",
+      name: option.name || "",
       selected: extra.equals ? extra.equals(option, selectedId) : optionIdEquals(option, selectedId),
     }));
     return {
@@ -59,6 +60,22 @@ export function buildLiveConfigGroups(builder, t, language) {
       configured: items.length > 0,
     };
   };
+
+  const partFinishColorGroup = (key, selectKey, selectedId, labelKey) => {
+    const colors = builder.availableFinishColors || builder.availablePartFinishColors || [];
+    if (!colors.length) return null;
+    return {
+      key,
+      label: t(`customBuild.summary.${labelKey}`),
+      value: named(getFinishColorBySelected(selectedId, colors), language, t, "finishColors") || empty,
+      filled: Boolean(selectedId),
+      ...selectable(colors, selectedId, (item) => named(item, language, t, "finishColors"), selectKey),
+    };
+  };
+
+  function getFinishColorBySelected(selectedId, colors) {
+    return (colors || []).find((item) => optionIdEquals(item, selectedId)) || null;
+  }
 
   const scaleLabel = builder.scale
     ? (isCustomScale(builder.scale)
@@ -201,8 +218,8 @@ export function buildLiveConfigGroups(builder, t, language) {
       label: t("customBuild.summary.fingerboard"),
       value: named(builder.fingerboardWood, language, t, "fingerboards") || empty,
       filled: Boolean(builder.fingerboardWood),
-      ...selectable(builder.availableFingerboardWoods, selections.fingerboardWoodId, (item) => named(item, language, t, "fingerboards"), "fingerboardWoodId"),
-    },
+          ...selectable(builder.availableFingerboardWoods, selections.fingerboardWoodId, (item) => named(item, language, t, "fingerboards"), "fingerboardWoodId"),
+        },
     {
       key: "neckProfile",
       label: t("customBuild.summary.neckProfile"),
@@ -298,13 +315,12 @@ export function buildLiveConfigGroups(builder, t, language) {
       filled: Boolean(builder.finishType),
       ...selectable(builder.availableFinishTypes, selections.finishTypeId, (item) => named(item, language, t, "finishTypes"), "finishTypeId"),
     },
-    {
-      key: "finishColor",
-      label: t("customBuild.summary.finishColor"),
-      value: named(builder.finishColor, language, t, "finishColors") || empty,
-      filled: Boolean(builder.finishColor),
-      ...selectable(builder.availableFinishColors, selections.finishColorId, (item) => named(item, language, t, "finishColors"), "finishColorId"),
-    },
+    partFinishColorGroup("bodyFinishColor", "bodyFinishColorId", selections.bodyFinishColorId, "bodyFinishColor"),
+    builder.topApplicable && !isNoneTopOption(builder.topWood)
+      ? partFinishColorGroup("topFinishColor", "topFinishColorId", selections.topFinishColorId, "topFinishColor")
+      : null,
+    partFinishColorGroup("neckFinishColor", "neckFinishColorId", selections.neckFinishColorId, "neckFinishColor"),
+    partFinishColorGroup("fretboardFinishColor", "fretboardFinishColorId", selections.fretboardFinishColorId, "fretboardFinishColor"),
     {
       key: "customColor",
       label: t("customBuild.summary.customColor"),
@@ -378,6 +394,10 @@ export function applyLiveConfigSelection(builder, selectKey, value) {
     controlLayoutId: builder.selectControlLayout,
     finishTypeId: builder.selectFinishType,
     finishColorId: builder.selectFinishColor,
+    bodyFinishColorId: builder.selectBodyFinishColor,
+    topFinishColorId: builder.selectTopFinishColor,
+    neckFinishColorId: builder.selectNeckFinishColor,
+    fretboardFinishColorId: builder.selectFretboardFinishColor,
     inlayId: builder.selectInlay,
     engravingId: builder.selectEngraving,
   };

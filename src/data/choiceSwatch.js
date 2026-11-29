@@ -12,6 +12,7 @@ const RULES = [
   { re: /\b(transparent|see through|trong suot|clear)\b/, css: CHECKER },
   {
     re: /\b(metallic|kim loai|metal flake)\b/,
+    color: "#c5c9ce",
     css: {
       backgroundImage: "linear-gradient(135deg,#6f757c 0%,#e4e7eb 42%,#9aa1a8 72%,#d5d8dc 100%)",
     },
@@ -24,6 +25,7 @@ const RULES = [
   },
   {
     re: /\b(sunburst|amber burst)\b/,
+    color: "#c48a3a",
     css: {
       backgroundImage: "radial-gradient(circle at 50% 35%,#f0d089 0%,#c48a3a 38%,#5a2e12 78%,#1a100c 100%)",
     },
@@ -90,4 +92,35 @@ export function choiceSwatchCss(option) {
 export function choiceSwatchColor(option) {
   const css = choiceSwatchCss(option);
   return css?.backgroundColor || "";
+}
+
+/** Solid hex for 3D tint. Gradients still resolve to a representative colour. */
+export function choiceFinishTint(option) {
+  const fromCatalog = trimmedHex(option?.swatch) || trimmedHex(asObject(option?.attributes).swatch);
+  if (fromCatalog) return fromCatalog;
+  const text = optionHaystack(option);
+  if (/\b(transparent|see through|trong suot|clear)\b/.test(text)) return "";
+  const fromCss = trimmedHex(choiceSwatchColor(option));
+  if (fromCss) return fromCss;
+  if (!text) return "";
+  for (const rule of RULES) {
+    if (!rule.re.test(text) || !rule.color) continue;
+    return rule.color;
+  }
+  return "";
+}
+
+export function choiceFinishKeepsWoodGrain(option) {
+  const text = optionHaystack(option);
+  return Boolean(text) && /\b(natural wood|natural|go tu nhien|transparent|see through|trong suot|clear)\b/.test(text);
+}
+
+function asObject(value) {
+  return value && typeof value === "object" && !Array.isArray(value) ? value : {};
+}
+
+function trimmedHex(value) {
+  if (typeof value !== "string") return "";
+  const text = value.trim();
+  return HEX.test(text) ? text : "";
 }

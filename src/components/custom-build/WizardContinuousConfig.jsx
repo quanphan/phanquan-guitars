@@ -31,7 +31,13 @@ function Chevron({ open }) {
 
 function OptionGrid({ group, onSelect, t }) {
   const hasImage = group.items?.some((item) => item.image);
-  const inferNameSwatch = group.key === "finishColor" || group.key === "hardwareFinish";
+  const inferNameSwatch =
+    group.key === "finishColor"
+    || group.key === "hardwareFinish"
+    || group.key === "bodyFinishColor"
+    || group.key === "topFinishColor"
+    || group.key === "neckFinishColor"
+    || group.key === "fretboardFinishColor";
   const swatchOf = (item) => (inferNameSwatch ? choiceSwatchCss(item) : choiceSwatchCss({ swatch: item.swatch }));
   const hasSwatch = group.items?.some((item) => swatchOf(item));
   return (

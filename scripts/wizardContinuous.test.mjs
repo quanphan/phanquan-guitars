@@ -49,6 +49,7 @@ test("continuous config skips step 1 groups and keeps later group order", () => 
     availableControlLayouts: [],
     availableFinishTypes: [],
     availableFinishColors: [],
+    availablePartFinishColors: [],
     availableInlays: [],
     availableEngravings: [],
     topApplicable: true,
@@ -89,6 +90,7 @@ test("live option values stay primitive ids even when extra is a plain object", 
     availableControlLayouts: [],
     availableFinishTypes: [],
     availableFinishColors: [],
+    availablePartFinishColors: [],
     availableInlays: [],
     availableEngravings: [],
     instrumentTypes: [],
@@ -175,6 +177,7 @@ test("summary sections keep wizard group order including step 1", () => {
     availableControlLayouts: [],
     availableFinishTypes: [],
     availableFinishColors: [],
+    availablePartFinishColors: [],
     availableInlays: [],
     availableEngravings: [],
   }, t, "en");
@@ -308,6 +311,7 @@ test("your configuration hides groups that have no valid admin options", () => {
     availableControlLayouts: [],
     availableFinishTypes: [],
     availableFinishColors: [],
+    availablePartFinishColors: [],
     availableInlays: [],
     availableEngravings: [],
     instrumentTypes: [],
@@ -349,4 +353,63 @@ test("first incomplete group maps missing fields to accordion keys", () => {
     }),
     "pickupConfig",
   );
+});
+
+test("part colour fields sit in Finish & Details before Colour", () => {
+  const t = (key) => tFor("en", key);
+  const swatch = { id: "natural-wood", translations: { en: { name: "Natural wood" } }, swatch: "#8b5a2b" };
+  const groups = continuousConfigGroups(buildLiveConfigGroups({
+    selections: {
+      instrumentTypeId: "electric-guitar",
+      seriesId: "solid-body",
+      shapeId: "t-style",
+    },
+    instrumentType: { id: "electric-guitar" },
+    series: { id: "solid-body" },
+    shape: { id: "t-style" },
+    instrumentTypes: [],
+    availableSeries: [],
+    availableShapes: [],
+    availableBodyConstructions: [],
+    availableBodyWoods: [{ id: "alder", translations: { en: { name: "Alder" } } }],
+    availableTopWoods: [{ id: "maple", translations: { en: { name: "Maple" } } }],
+    availableScales: [],
+    availableStringCounts: [],
+    availableRadii: [],
+    availableNeckPieces: [],
+    availableNeckWoods: [{ id: "maple", translations: { en: { name: "Maple" } } }],
+    availableNeckConstructions: [],
+    availableFingerboardWoods: [{ id: "ebony", translations: { en: { name: "Ebony" } } }],
+    availableNeckProfiles: [],
+    availableFretSpecs: [],
+    availablePickupConfigs: [],
+    availablePickupTypes: [],
+    availableBridges: [],
+    availableTuners: [],
+    availableHardwareFinishes: [],
+    availableControlLayouts: [],
+    availableFinishTypes: [],
+    availableFinishColors: [swatch],
+    availablePartFinishColors: [swatch],
+    availableInlays: [],
+    availableEngravings: [],
+    topApplicable: true,
+    tunersApplicable: true,
+    topWood: { id: "maple" },
+  }, t, "en"));
+  const keys = groups.map((item) => item.key);
+  assert.deepEqual(
+    keys.filter((key) => (
+      key === "bodyFinishColor"
+      || key === "topFinishColor"
+      || key === "neckFinishColor"
+      || key === "fretboardFinishColor"
+      || key === "finishColor"
+    )),
+    ["bodyFinishColor", "topFinishColor", "neckFinishColor", "fretboardFinishColor"],
+  );
+  assert.equal(keys.includes("finishColor"), false);
+  assert.ok(keys.indexOf("bodyFinishColor") > keys.indexOf("bodyWood"));
+  assert.ok(keys.indexOf("bodyFinishColor") > keys.indexOf("fingerboard"));
+  assert.equal(groups.find((item) => item.key === "bodyFinishColor").items[0].swatch, "#8b5a2b");
 });

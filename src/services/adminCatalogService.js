@@ -186,7 +186,7 @@ export async function uploadAdminImage(formRequest, { file, scope }) {
   return { ok: true, code: null, path };
 }
 
-export async function uploadAdminGlb(formRequest, { file, scope = "categories" }) {
+export async function uploadAdminGlb(formRequest, { file, scope = "models" }) {
   if (!(file instanceof File)) {
     return { ok: false, code: "BAD_REQUEST", path: null };
   }

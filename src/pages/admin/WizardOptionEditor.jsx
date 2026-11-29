@@ -391,7 +391,7 @@ export default function WizardOptionEditor() {
                 help={t("admin.wizardSetup.glbModelHelp")}
                 storedPath={form.model3DUrl}
                 canUpload={canUpload}
-                upload={(file) => uploadAdminGlb(authorizedFormRequest, { file, scope: "categories" })}
+                upload={(file) => uploadAdminGlb(authorizedFormRequest, { file, scope: "models" })}
                 onUploaded={(path) => setField("model3DUrl", path)}
                 onClear={() => setField("model3DUrl", "")}
               />

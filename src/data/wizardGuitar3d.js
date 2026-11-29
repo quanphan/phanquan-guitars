@@ -1,3 +1,4 @@
+import { choiceFinishKeepsWoodGrain, choiceFinishTint } from "./choiceSwatch.js";
 import { selectionAliases } from "./wizardSelection.js";
 import { choiceImageSrc } from "./wizardCatalog.js";
 
@@ -31,6 +32,40 @@ export const DEFAULT_3D_CAMERA = {
   front: { position: [1.15, 0.58, 1.55], target: [0, 0.32, 0] },
   back: { position: [-1.15, 0.58, -1.55], target: [0, 0.32, 0] },
 };
+
+/** Studio backdrop so dark finishes stay visible against the page charcoal. */
+export const GUITAR_PREVIEW_STUDIO = "#d4cfc6";
+
+/**
+ * Distance that keeps the camera-facing AABB in view.
+ * size.x/size.y are world extents after any preview rotation (Y up, look along Z).
+ */
+export function frameGuitarCamera({
+  width = 1,
+  height = 1,
+  fovDeg = 32,
+  size = { x: 1, y: 1, z: 1 },
+  padding = 1.2,
+  side = "front",
+} = {}) {
+  const objectWidth = Math.max(Number(size.x) || 0, Number(size.z) || 0, 0.01);
+  const objectHeight = Math.max(Number(size.y) || 0, 0.01);
+  const fov = (Number(fovDeg) || 32) * (Math.PI / 180);
+  const aspect = Math.max((Number(width) || 1) / Math.max(Number(height) || 1, 1), 0.05);
+  const half = Math.tan(fov / 2);
+  const distance = Math.max(
+    (objectHeight / 2) / half,
+    (objectWidth / 2) / (half * aspect),
+  ) * padding;
+  const raw = side === "back" ? [-0.22, 0.06, -1] : [0.22, 0.06, 1];
+  const length = Math.hypot(raw[0], raw[1], raw[2]) || 1;
+  return {
+    distance,
+    direction: raw.map((value) => value / length),
+    minDistance: distance * 0.48,
+    maxDistance: distance * 2.8,
+  };
+}
 
 /**
  * Shape → GLB registry. Empty until workshop files exist.
@@ -143,6 +178,16 @@ export function matchModelForShape(shape, models = WIZARD_GUITAR_3D_MODELS) {
       source: "registry",
     };
   }
+  const uploaded = optionModelUrl(shape);
+  if (uploaded) {
+    return {
+      id: String([...optionAliases(shape)][0] || "shape"),
+      url: uploaded,
+      meshes: { ...DEFAULT_MESH_SLOTS },
+      camera: DEFAULT_3D_CAMERA,
+      source: "option",
+    };
+  }
   return null;
 }
 
@@ -181,22 +226,31 @@ function sheenFromFinish(finishType) {
 }
 
 function finishColorHex(finishColor) {
-  const swatch = trimmedString(finishColor?.swatch || asObject(finishColor?.attributes).swatch);
-  return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(swatch) ? swatch : "";
+  return choiceFinishTint(finishColor);
 }
 
-function woodIntent(option, woods, slot) {
+function woodIntent(option, woods, slot, colorOption) {
+  const tint = finishColorHex(colorOption);
+  const replaceAlbedo = Boolean(tint) && !choiceFinishKeepsWoodGrain(colorOption);
   if (!option || optionLooksLikeNone(option)) {
-    return { slot, applied: false, reason: "none-or-empty" };
+    return {
+      slot,
+      applied: Boolean(tint),
+      reason: tint ? "part-finish-color" : "none-or-empty",
+      tint,
+      replaceAlbedo,
+    };
   }
   const registered = findByKeys(woods, option);
   const maps = collectMaps(registered) || collectMaps(option);
   if (!maps) {
     return {
       slot,
-      applied: false,
-      reason: "no-pbr-maps",
+      applied: Boolean(tint),
+      reason: tint ? "part-finish-color" : "no-pbr-maps",
       optionId: option.id || option.code || "",
+      tint,
+      replaceAlbedo,
     };
   }
   return {
@@ -206,6 +260,8 @@ function woodIntent(option, woods, slot) {
     optionId: option.id || option.code || "",
     maps,
     uvRepeat: registered?.uvRepeat || [1, 1],
+    tint,
+    replaceAlbedo,
   };
 }
 
@@ -236,16 +292,25 @@ function hardwareIntent(option, hardware, slot) {
 export function resolveGuitar3dMaterials(builder = {}, woods = WIZARD_GUITAR_3D_WOODS, hardware = WIZARD_GUITAR_3D_HARDWARE) {
   const sheen = sheenFromFinish(builder.finishType);
   const tint = finishColorHex(builder.finishColor);
-  const body = woodIntent(builder.bodyWood, woods, "body");
-  const top = woodIntent(builder.topWood, woods, "top");
-  const neck = woodIntent(builder.neckWood, woods, "neck");
-  const fretboard = woodIntent(builder.fingerboardWood, woods, "fretboard");
+  const body = woodIntent(builder.bodyWood, woods, "body", builder.bodyFinishColor);
+  const topColor = optionLooksLikeNone(builder.topWood)
+    ? null
+    : (builder.topFinishColor || builder.bodyFinishColor);
+  const top = woodIntent(builder.topWood, woods, "top", topColor);
+  const neck = woodIntent(builder.neckWood, woods, "neck", builder.neckFinishColor);
+  const fretboard = woodIntent(builder.fingerboardWood, woods, "fretboard", builder.fretboardFinishColor);
   return {
     body,
     top,
     neck,
     fretboard,
-    headstock: { slot: "headstock", applied: false, reason: "no-dedicated-asset" },
+    headstock: {
+      slot: "headstock",
+      applied: Boolean(neck.tint),
+      reason: neck.tint ? "neck-finish-color" : "no-dedicated-asset",
+      tint: neck.tint || "",
+      replaceAlbedo: Boolean(neck.replaceAlbedo),
+    },
     pickups: hardwareIntent(builder.pickupType, hardware, "pickups"),
     bridge: hardwareIntent(builder.bridge, hardware, "bridge"),
     hardware: hardwareIntent(builder.hardwareFinish || builder.tuner, hardware, "hardware"),

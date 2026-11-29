@@ -635,6 +635,10 @@ export const EMPTY_SELECTIONS = {
   customerSuppliedParts: false,
   finishTypeId: null,
   finishColorId: null,
+  bodyFinishColorId: null,
+  topFinishColorId: null,
+  neckFinishColorId: null,
+  fretboardFinishColorId: null,
   customColorNote: "",
   inlayId: null,
   engravingId: null,
@@ -935,6 +939,11 @@ export function getAvailableFinishTypes(selections) {
 
 export function getAvailableFinishColors(selections) {
   return filterOptions(list("finishColors"), selections);
+}
+
+/** Finish-color options for part tints, without waiting for Finish type. */
+export function getAvailablePartFinishColors(selections) {
+  return filterOptions(list("finishColors"), { ...(selections || {}), finishTypeId: null });
 }
 
 export function getAvailableInlays(selections) {

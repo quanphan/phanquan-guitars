@@ -340,6 +340,7 @@ export function pruneSelections(selections, lists) {
     next.topWoodId = null;
     next.bodyConstructionId = null;
     next.secondaryBodyWoodId = null;
+    clearBodyPartFinishColors(next);
     next.neckPiecesId = null;
     next.secondaryNeckWoodId = null;
     clearStepThreeSelections(next);
@@ -359,6 +360,7 @@ export function pruneSelections(selections, lists) {
     next.topWoodId = null;
     next.bodyConstructionId = null;
     next.secondaryBodyWoodId = null;
+    clearBodyPartFinishColors(next);
     next.neckPiecesId = null;
     next.secondaryNeckWoodId = null;
     clearStepThreeSelections(next);
@@ -368,6 +370,7 @@ export function pruneSelections(selections, lists) {
     next.shapeId = null;
     next.bodyWoodId = null;
     next.topWoodId = null;
+    clearBodyPartFinishColors(next);
     clearStepThreeSelections(next);
   }
 
@@ -402,6 +405,7 @@ export function pruneSelections(selections, lists) {
   if (next.bodyWoodId && !available("bodyWoods").some((item) => optionIdEquals(item, next.bodyWoodId))) {
     next.bodyWoodId = null;
     next.topWoodId = null;
+    clearBodyPartFinishColors(next);
     clearStepThreeSelections(next);
   }
 
@@ -500,6 +504,15 @@ export function pruneSelections(selections, lists) {
     next.finishColorId = null;
   }
 
+  const partColors = filterOptions(lists.finishColors || [], { ...next, finishTypeId: null }, lists, "finish-color");
+  for (const key of ["bodyFinishColorId", "topFinishColorId", "neckFinishColorId", "fretboardFinishColorId"]) {
+    if (next[key] && !partColors.some((item) => optionIdEquals(item, next[key]))) {
+      next[key] = null;
+    }
+  }
+  const top = findSelectedOption(lists.topWoods, next.topWoodId);
+  if (isNoneTopOption(top)) next.topFinishColorId = null;
+
   if (next.inlayId && !available("inlays").some((item) => optionIdEquals(item, next.inlayId))) {
     next.inlayId = null;
   }
@@ -513,10 +526,17 @@ export function pruneSelections(selections, lists) {
   return applyVisibleSelectDefaults(next, lists);
 }
 
+function clearBodyPartFinishColors(next) {
+  next.bodyFinishColorId = null;
+  next.topFinishColorId = null;
+}
+
 function clearStepThreeSelections(next) {
   next.neckWoodId = null;
   next.secondaryNeckWoodId = null;
   next.fingerboardWoodId = null;
+  next.neckFinishColorId = null;
+  next.fretboardFinishColorId = null;
 }
 
 function clearStepFourAndFiveSelections(next) {

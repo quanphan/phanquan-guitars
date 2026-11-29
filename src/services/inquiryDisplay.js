@@ -226,6 +226,10 @@ const CHOICE_I18N = {
   controlLayoutId: (id) => `customBuild.controls.${id}.name`,
   finishTypeId: (id) => `customBuild.finishTypes.${id}.name`,
   finishColorId: (id) => `customBuild.finishColors.${id}.name`,
+  bodyFinishColorId: (id) => `customBuild.finishColors.${id}.name`,
+  topFinishColorId: (id) => `customBuild.finishColors.${id}.name`,
+  neckFinishColorId: (id) => `customBuild.finishColors.${id}.name`,
+  fretboardFinishColorId: (id) => `customBuild.finishColors.${id}.name`,
   inlayId: (id) => `customBuild.inlays.${id}.name`,
   engravingId: (id) => `customBuild.engravings.${id}.name`,
 };
@@ -460,6 +464,26 @@ export function buildInquiryDisplay(inquiry, t, { catalog, language } = {}) {
           "customBuild.summary.finishType",
           resolveChoiceLabel(t, "finishTypeId", wizard.finishTypeId, choiceOpts) ||
             orHumanize(null, selections["finish-type"]),
+        ),
+        row(
+          t,
+          "customBuild.summary.bodyFinishColor",
+          resolveChoiceLabel(t, "bodyFinishColorId", wizard.bodyFinishColorId, choiceOpts),
+        ),
+        row(
+          t,
+          "customBuild.summary.topFinishColor",
+          resolveChoiceLabel(t, "topFinishColorId", wizard.topFinishColorId, choiceOpts),
+        ),
+        row(
+          t,
+          "customBuild.summary.neckFinishColor",
+          resolveChoiceLabel(t, "neckFinishColorId", wizard.neckFinishColorId, choiceOpts),
+        ),
+        row(
+          t,
+          "customBuild.summary.fretboardFinishColor",
+          resolveChoiceLabel(t, "fretboardFinishColorId", wizard.fretboardFinishColorId, choiceOpts),
         ),
         row(
           t,

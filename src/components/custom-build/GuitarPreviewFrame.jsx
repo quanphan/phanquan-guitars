@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { mediaUrl } from "../../config/api.js";
-import { resolveGuitar3d } from "../../data/wizardGuitar3d.js";
+import { GUITAR_PREVIEW_STUDIO, resolveGuitar3d } from "../../data/wizardGuitar3d.js";
 import {
   guitarPreviewSrc,
   resolveGuitarPreview,
@@ -39,7 +39,7 @@ function GuitarPreview2d({ builder, t, side = "front" }) {
       className={
         empty
           ? "absolute inset-0"
-          : "absolute inset-0 max-lg:left-1/2 max-lg:top-1/2 max-lg:h-[200%] max-lg:w-[60%] max-lg:origin-center max-lg:-translate-x-1/2 max-lg:-translate-y-1/2 max-lg:rotate-90"
+          : "absolute inset-0 max-lg:left-1/2 max-lg:top-1/2 max-lg:h-[210%] max-lg:w-[58%] max-lg:origin-center max-lg:-translate-x-1/2 max-lg:-translate-y-1/2 max-lg:rotate-90"
       }
     >
       {empty ? (
@@ -60,7 +60,7 @@ function GuitarPreview2d({ builder, t, side = "front" }) {
 }
 
 const frameClass =
-  "relative mx-auto w-[64%] max-w-[18rem] overflow-hidden aspect-[3/5] max-h-[calc(100dvh-11rem)] max-lg:w-full max-lg:max-w-none max-lg:aspect-[5/2.5] max-lg:max-h-none";
+  "relative mx-auto w-full overflow-hidden aspect-[3/5] max-h-[min(40rem,calc(100dvh-10rem))] max-w-[22rem] max-lg:w-full max-lg:max-w-none max-lg:aspect-[5/2.4] max-lg:max-h-[min(17rem,40dvh)]";
 
 export default function GuitarPreviewFrame({ builder, t, side = "front", slot = "any" }) {
   const desktop = useDesktopViewport();
@@ -74,14 +74,14 @@ export default function GuitarPreviewFrame({ builder, t, side = "front", slot = 
   const twoD = <GuitarPreview2d builder={builder} t={t} side={side} />;
   if (scene.mode === "model") {
     return (
-      <div className={frameClass}>
-        <Guitar3dPreview scene={scene} side={side} t={t} fallback={twoD} />
+      <div className={frameClass} style={{ backgroundColor: GUITAR_PREVIEW_STUDIO }}>
+        <Guitar3dPreview scene={scene} side={side} t={t} fallback={twoD} landscape={!desktop} />
       </div>
     );
   }
 
   return (
-    <div className={frameClass}>
+    <div className={frameClass} style={{ backgroundColor: GUITAR_PREVIEW_STUDIO }}>
       {twoD}
     </div>
   );

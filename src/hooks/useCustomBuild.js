@@ -13,6 +13,7 @@ import {
   getAvailableEngravings,
   getAvailableFingerboardWoods,
   getAvailableFinishColors,
+  getAvailablePartFinishColors,
   getAvailableFinishTypes,
   getAvailableFretSpecs,
   getAvailableHardwareFinishes,
@@ -223,6 +224,7 @@ export function useCustomBuild() {
   const availableControlLayouts = getAvailableControlLayouts(selections);
   const availableFinishTypes = getAvailableFinishTypes(selections);
   const availableFinishColors = getAvailableFinishColors(selections);
+  const availablePartFinishColors = getAvailablePartFinishColors(selections);
   const availableInlays = getAvailableInlays(selections);
   const availableEngravings = getAvailableEngravings(selections);
   const inheritedFretCount = getInheritedFretCount(selections);
@@ -353,6 +355,22 @@ export function useCustomBuild() {
 
   const selectFinishColor = (finishColorId) => {
     update({ finishColorId });
+  };
+
+  const selectBodyFinishColor = (bodyFinishColorId) => {
+    update({ bodyFinishColorId });
+  };
+
+  const selectTopFinishColor = (topFinishColorId) => {
+    update({ topFinishColorId });
+  };
+
+  const selectNeckFinishColor = (neckFinishColorId) => {
+    update({ neckFinishColorId });
+  };
+
+  const selectFretboardFinishColor = (fretboardFinishColorId) => {
+    update({ fretboardFinishColorId });
   };
 
   const setCustomColorNote = (customColorNote) => {
@@ -760,6 +778,10 @@ export function useCustomBuild() {
     controlLayout: getControlLayoutById(selections.controlLayoutId),
     finishType: getFinishTypeById(selections.finishTypeId),
     finishColor: getFinishColorById(selections.finishColorId),
+    bodyFinishColor: getFinishColorById(selections.bodyFinishColorId),
+    topFinishColor: getFinishColorById(selections.topFinishColorId),
+    neckFinishColor: getFinishColorById(selections.neckFinishColorId),
+    fretboardFinishColor: getFinishColorById(selections.fretboardFinishColorId),
     inlay: getInlayById(selections.inlayId),
     engraving: getEngravingById(selections.engravingId),
     inheritedFretCount,
@@ -786,6 +808,7 @@ export function useCustomBuild() {
     availableControlLayouts,
     availableFinishTypes,
     availableFinishColors,
+    availablePartFinishColors,
     availableInlays,
     availableEngravings,
     topApplicable,
@@ -840,6 +863,10 @@ export function useCustomBuild() {
     setCustomerSuppliedParts,
     selectFinishType,
     selectFinishColor,
+    selectBodyFinishColor,
+    selectTopFinishColor,
+    selectNeckFinishColor,
+    selectFretboardFinishColor,
     setCustomColorNote,
     selectInlay,
     selectEngraving,

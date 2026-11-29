@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   assignMeshesToSlots,
+  frameGuitarCamera,
   guitar3dSrc,
   matchModelForShape,
   meshNameMatches,
@@ -79,19 +80,56 @@ test("registry maps a body shape to its own GLB and never another shape", () => 
   assert.equal(resolved.mode, "fallback-2d");
 });
 
-test("embedded option model3DUrl is stored for later 3D use without switching the 2D preview", () => {
+test("uploaded body-shape GLB switches the preview to 3D", () => {
   assert.equal(optionModelUrl({ attributes: { modelPath: "/uploads/shape.jpg" } }), "");
   assert.equal(
-    optionModelUrl({ attributes: { model3DUrl: "/uploads/shapes/mdc.glb" } }),
-    "/uploads/shapes/mdc.glb",
+    optionModelUrl({ attributes: { model3DUrl: "/uploads/models/mdc.glb" } }),
+    "/uploads/models/mdc.glb",
   );
   const resolved = resolveGuitar3d(
-    { shape: { id: "mdc", attributes: { model3DUrl: "/uploads/shapes/mdc.glb" } } },
+    { shape: { id: "mdc", model3DUrl: "/uploads/models/mdc.glb" } },
     { resolveUpload: (path) => `https://media.test${path}` },
   );
-  assert.equal(resolved.mode, "fallback-2d");
-  assert.equal(resolved.reason, "no-model");
-  assert.equal(resolved.model, null);
+  assert.equal(resolved.mode, "model");
+  assert.equal(resolved.reason, "ok");
+  assert.equal(resolved.model.source, "option");
+  assert.equal(resolved.model.url, "https://media.test/uploads/models/mdc.glb");
+
+  const fromAttributes = resolveGuitar3d({
+    shape: { id: "offset", attributes: { model3DUrl: "/uploads/models/offset.glb" } },
+  });
+  assert.equal(fromAttributes.mode, "model");
+  assert.equal(fromAttributes.model.url, "/uploads/models/offset.glb");
+});
+
+test("part finish colors tint matching 3D slots before a global Colour is chosen", () => {
+  const materials = resolveGuitar3dMaterials({
+    bodyWood: { id: "alder" },
+    neckWood: { id: "maple" },
+    bodyFinishColor: { id: "natural-wood", swatch: "#8b5a2b" },
+    neckFinishColor: { id: "natural-dark-figure", swatch: "#3d2b1f" },
+  });
+  assert.equal(materials.body.tint, "#8b5a2b");
+  assert.equal(materials.body.applied, true);
+  assert.equal(materials.neck.tint, "#3d2b1f");
+  assert.equal(materials.finish.color, "");
+});
+
+test("named finish colours tint even without a hex swatch, and top inherits body", () => {
+  const materials = resolveGuitar3dMaterials({
+    bodyWood: { id: "alder" },
+    topWood: { id: "maple" },
+    neckWood: { id: "maple" },
+    bodyFinishColor: { id: "metallic", name: "Metallic" },
+    neckFinishColor: { id: "black", label: "Black" },
+    finishColor: { id: "natural-wood", swatch: "#8b5a2b" },
+  });
+  assert.equal(materials.body.tint, "#c5c9ce");
+  assert.equal(materials.body.replaceAlbedo, true);
+  assert.equal(materials.top.tint, "#c5c9ce");
+  assert.equal(materials.neck.tint, "#171717");
+  assert.equal(materials.headstock.tint, "#171717");
+  assert.notEqual(materials.body.tint, materials.finish.color);
 });
 
 test("wood and hardware without PBR assets do not invent materials", () => {
@@ -171,6 +209,35 @@ test("mesh names map to slots without substring false positives", () => {
   assert.deepEqual(assigned.top, ["Top"]);
   assert.deepEqual(assigned.hardware, ["Tuner_L"]);
   assert.deepEqual(assigned.pickups, []);
+});
+
+test("preview camera pulls back far enough to fit a tall guitar in a portrait frame", () => {
+  const portrait = frameGuitarCamera({
+    width: 240,
+    height: 400,
+    fovDeg: 32,
+    size: { x: 0.36, y: 1.7, z: 0.12 },
+  });
+  assert.ok(portrait.distance > 3);
+  assert.ok(portrait.minDistance < portrait.distance);
+  assert.equal(portrait.direction.length, 3);
+});
+
+test("landscape mobile camera fits a guitar lying on X instead of standing on Y", () => {
+  const lying = frameGuitarCamera({
+    width: 400,
+    height: 200,
+    fovDeg: 32,
+    size: { x: 1.7, y: 0.36, z: 0.12 },
+  });
+  const upright = frameGuitarCamera({
+    width: 400,
+    height: 200,
+    fovDeg: 32,
+    size: { x: 0.36, y: 1.7, z: 0.12 },
+  });
+  assert.ok(lying.distance < upright.distance);
+  assert.ok(lying.distance > 1);
 });
 
 test("upload GLB paths go through the media resolver; public models do not", () => {
