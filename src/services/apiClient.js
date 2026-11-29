@@ -2,9 +2,9 @@ import { apiUrl } from "../config/api.js";
 
 const REQUEST_TIMEOUT_MS = 15000;
 
-async function send(path, { method, headers, body }) {
+async function send(path, { method, headers, body, timeoutMs = REQUEST_TIMEOUT_MS }) {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
     const response = await fetch(apiUrl(path), {
@@ -28,12 +28,13 @@ async function send(path, { method, headers, body }) {
       payload,
       network: false,
     };
-  } catch {
+  } catch (error) {
     return {
       ok: false,
       status: 0,
       payload: null,
       network: true,
+      aborted: error?.name === "AbortError",
     };
   } finally {
     clearTimeout(timeoutId);
@@ -55,10 +56,10 @@ export async function requestJson(path, { method = "GET", body, token, headers: 
   });
 }
 
-export async function requestForm(path, { method = "POST", formData, token } = {}) {
+export async function requestForm(path, { method = "POST", formData, token, timeoutMs } = {}) {
   const headers = { Accept: "application/json" };
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  return send(path, { method, headers, body: formData });
+  return send(path, { method, headers, body: formData, timeoutMs });
 }

@@ -1,9 +1,25 @@
 import { buildProductListQuery } from "../auth/catalog.js";
+import {
+  GLB_UPLOAD_TIMEOUT_MS,
+  asGlbUploadFile,
+  nextGlbUploadRetry,
+} from "../data/wizardOptionModel.js";
 
 function failure(result, fallback = "failure") {
   const details = result.payload?.error?.details;
   const message = result.payload?.error?.message || "";
-  if (result.network) return { ok: false, code: "NETWORK", status: 0, details, message };
+  if (result.network) {
+    return {
+      ok: false,
+      code: result.aborted ? "TIMEOUT" : "NETWORK",
+      status: 0,
+      details,
+      message,
+    };
+  }
+  if (result.status === 502 || result.status === 504) {
+    return { ok: false, code: "NETWORK", status: result.status, details, message };
+  }
   if (result.status === 401) return { ok: false, code: "UNAUTHORIZED", status: 401, details, message };
   if (result.status === 403) return { ok: false, code: "FORBIDDEN", status: 403, details, message };
   if (result.status === 404) return { ok: false, code: "NOT_FOUND", status: 404, details, message };
@@ -170,19 +186,41 @@ export async function uploadAdminImage(formRequest, { file, scope }) {
   return { ok: true, code: null, path };
 }
 
-export async function uploadAdminGlb(formRequest, { file, scope = "models" }) {
+export async function uploadAdminGlb(formRequest, { file, scope = "categories" }) {
   if (!(file instanceof File)) {
     return { ok: false, code: "BAD_REQUEST", path: null };
   }
-  const formData = new FormData();
-  formData.append("file", file);
-  const result = await formRequest(`/api/admin/uploads?scope=${encodeURIComponent(scope)}`, {
-    method: "POST",
-    formData,
-  });
-  const path = result.payload?.data?.path || result.payload?.data?.url;
-  if (!result.ok || result.payload?.success !== true || typeof path !== "string") {
-    return { ...failure(result), path: null };
+
+  let attempt = { scope, mime: "keep" };
+  let result = null;
+  let networkRetries = 0;
+  const seen = new Set();
+  while (attempt) {
+    const key = `${attempt.scope}:${attempt.mime}`;
+    if (seen.has(key)) break;
+    seen.add(key);
+    const formData = new FormData();
+    try {
+      formData.append("file", asGlbUploadFile(file, attempt.mime));
+    } catch {
+      return { ok: false, code: "INVALID_GLB", path: null };
+    }
+    result = await formRequest(`/api/admin/uploads?scope=${encodeURIComponent(attempt.scope)}`, {
+      method: "POST",
+      formData,
+      timeoutMs: GLB_UPLOAD_TIMEOUT_MS,
+    });
+    const path = result.payload?.data?.path || result.payload?.data?.url;
+    if (result.ok && result.payload?.success === true && typeof path === "string") {
+      return { ok: true, code: null, path };
+    }
+    if (result.network && networkRetries < 1) {
+      networkRetries += 1;
+      seen.delete(key);
+      continue;
+    }
+    attempt = nextGlbUploadRetry(attempt, result);
   }
-  return { ok: true, code: null, path };
+
+  return { ...failure(result), path: null };
 }

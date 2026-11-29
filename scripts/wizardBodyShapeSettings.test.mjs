@@ -11,7 +11,17 @@ import {
   buildWizardOptionUpdatePayload,
   formFromWizardOption,
 } from "../src/data/wizardOptionPayload.js";
-import { isGlbPath, storedFileName, wizardOptionModel3DUrl } from "../src/data/wizardOptionModel.js";
+import { uploadAdminGlb } from "../src/services/adminCatalogService.js";
+import {
+  GLB_UPLOAD_FALLBACK_MIME,
+  GLB_UPLOAD_TIMEOUT_MS,
+  asGlbUploadFile,
+  isGlbPath,
+  nextGlbUploadRetry,
+  storedFileName,
+  validateGlbFile,
+  wizardOptionModel3DUrl,
+} from "../src/data/wizardOptionModel.js";
 import { followingGroupIds } from "../src/data/wizardSetupLayout.js";
 
 const categories = [
@@ -203,4 +213,59 @@ test("clearing a GLB path does not keep a non-glb leftover, and public catalog e
   });
   assert.equal(lists.shapes[0].model3DUrl, "/uploads/models/mdc.glb");
   assert.equal(lists.shapes[0].image, "/uploads/categories/mdc.png");
+});
+
+test("validateGlbFile accepts binary magic and rejects JSON glTF", async () => {
+  const header = new Uint8Array([0x67, 0x6c, 0x54, 0x46, 2, 0, 0, 0]);
+  assert.equal((await validateGlbFile(new File([header], "body.glb", { type: "" }))).ok, true);
+
+  const json = new File(['{"asset":{"version":"2.0"}}'], "body.glb", { type: "model/gltf+json" });
+  assert.equal((await validateGlbFile(json)).code, "GLB_NOT_BINARY");
+});
+
+test("nextGlbUploadRetry falls back MIME then a known image upload scope", () => {
+  const original = new File([new Uint8Array([0x67, 0x6c, 0x54, 0x46])], "body.glb", { type: "" });
+  assert.equal(asGlbUploadFile(original, "keep"), original);
+  assert.deepEqual(
+    nextGlbUploadRetry({ scope: "categories", mime: "keep" }, { status: 415, payload: {} }),
+    { scope: "categories", mime: GLB_UPLOAD_FALLBACK_MIME },
+  );
+  assert.deepEqual(
+    nextGlbUploadRetry(
+      { scope: "models", mime: "keep" },
+      { status: 400, payload: { error: { message: "Invalid scope" } } },
+    ),
+    { scope: "categories", mime: "keep" },
+  );
+  assert.equal(
+    nextGlbUploadRetry({ scope: "categories", mime: "keep" }, { status: 413, payload: {} }),
+    null,
+  );
+});
+
+test("uploadAdminGlb posts the original GLB to categories without wrapping MIME", async () => {
+  const header = new Uint8Array([0x67, 0x6c, 0x54, 0x46, 2, 0, 0, 0]);
+  const file = new File([header], "body.glb", { type: "" });
+  const calls = [];
+  const formRequest = async (path, options) => {
+    calls.push({
+      path,
+      timeoutMs: options.timeoutMs,
+      mime: options.formData.get("file").type,
+      sameFile: options.formData.get("file") === file,
+    });
+    return {
+      ok: true,
+      status: 201,
+      payload: { success: true, data: { path: "/uploads/categories/body.glb" } },
+      network: false,
+    };
+  };
+  const result = await uploadAdminGlb(formRequest, { file, scope: "categories" });
+  assert.equal(result.ok, true);
+  assert.equal(result.path, "/uploads/categories/body.glb");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].timeoutMs, GLB_UPLOAD_TIMEOUT_MS);
+  assert.equal(calls[0].path.includes("scope=categories"), true);
+  assert.equal(calls[0].sameFile, true);
 });

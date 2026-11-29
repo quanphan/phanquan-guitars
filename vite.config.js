@@ -10,6 +10,8 @@ export default defineConfig(({ mode }) => {
     "/api": {
       target: apiTarget,
       changeOrigin: true,
+      timeout: 180000,
+      proxyTimeout: 180000,
       configure(proxyServer) {
         proxyServer.on("error", (error, _req, res) => {
           console.error(`[vite] API proxy error → ${apiTarget}: ${error.message}`);
