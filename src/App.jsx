@@ -4,6 +4,7 @@ import CustomerRoute from "./components/auth/CustomerRoute.jsx";
 import Layout from "./components/Layout.jsx";
 import About from "./pages/About.jsx";
 import BuildProcess from "./pages/BuildProcess.jsx";
+import HowToBuild from "./pages/HowToBuild.jsx";
 import Account from "./pages/Account.jsx";
 import CustomBuild from "./pages/CustomBuild.jsx";
 import Gallery from "./pages/Gallery.jsx";
@@ -61,6 +62,7 @@ export default function App() {
         <Route path="/gallery/:id" element={<GalleryDetail />} />
         <Route path="/custom-build" element={<CustomBuild />} />
         <Route path="/build-process" element={<BuildProcess />} />
+        <Route path="/how-to-build" element={<HowToBuild />} />
         <Route path="/about" element={<About />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/cart" element={<Cart />} />

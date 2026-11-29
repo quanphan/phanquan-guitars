@@ -190,6 +190,8 @@ test("summary sections keep wizard group order including step 1", () => {
   assert.equal(sections.find((item) => item.group?.key === "instrument")?.group.value, "Electric Guitar");
   assert.equal(tFor("en", "customBuild.summary.viewSummary"), "View summary");
   assert.equal(tFor("vi", "customBuild.summary.viewSummary"), "Xem tóm tắt");
+  assert.equal(tFor("en", "customBuild.summary.howToBuild"), "How to build");
+  assert.equal(tFor("vi", "customBuild.summary.howToBuild"), "How to build");
 });
 
 test("wizard next and back skip per-step config after step 1", () => {

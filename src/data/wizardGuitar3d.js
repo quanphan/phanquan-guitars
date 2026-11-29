@@ -1,4 +1,4 @@
-import { choiceFinishKeepsWoodGrain, choiceFinishTint } from "./choiceSwatch.js";
+import { choiceFinishKeepsWoodGrain, choiceFinishTint, foldChoiceText } from "./choiceSwatch.js";
 import { selectionAliases } from "./wizardSelection.js";
 import { choiceImageSrc } from "./wizardCatalog.js";
 
@@ -8,10 +8,19 @@ import { choiceImageSrc } from "./wizardCatalog.js";
  * `meshes`.
  */
 export const DEFAULT_MESH_SLOTS = {
-  body: ["Body", "body", "BodyMesh"],
-  top: ["Top", "top", "BodyTop", "TopMesh"],
+  body: ["Body", "body", "BodyMesh", "Body_back", "Body_front"],
+  top: ["BodyTop", "Body_top", "Body-top", "Top", "top", "TopMesh"],
   neck: ["Neck", "neck", "NeckMesh"],
-  fretboard: ["Fretboard", "Fingerboard", "fretboard", "fingerboard"],
+  fretboard: [
+    "Fretboard",
+    "Fingerboard",
+    "Necktop",
+    "NeckTop",
+    "Neck_top",
+    "Neck-top",
+    "fretboard",
+    "fingerboard",
+  ],
   headstock: ["Headstock", "headstock"],
   pickups: ["Pickup", "Pickups", "pickup"],
   bridge: ["Bridge", "bridge"],
@@ -191,30 +200,48 @@ export function matchModelForShape(shape, models = WIZARD_GUITAR_3D_MODELS) {
   return null;
 }
 
-export function meshNameMatches(meshName, patterns) {
+export function meshMatchScore(meshName, patterns) {
   const name = String(meshName || "").trim().toLowerCase();
-  if (!name) return false;
+  if (!name) return 0;
+  let best = 0;
   for (const pattern of patterns || []) {
     const needle = String(pattern || "").trim().toLowerCase();
     if (!needle) continue;
-    if (name === needle) return true;
-    if (name.startsWith(`${needle}_`) || name.endsWith(`_${needle}`)) return true;
-    if (name.startsWith(`${needle}-`) || name.endsWith(`-${needle}`)) return true;
+    if (name === needle) return needle.length + 100;
+    if (
+      name.startsWith(`${needle}_`)
+      || name.endsWith(`_${needle}`)
+      || name.startsWith(`${needle}-`)
+      || name.endsWith(`-${needle}`)
+    ) {
+      best = Math.max(best, needle.length);
+    }
   }
-  return false;
+  return best;
+}
+
+export function meshNameMatches(meshName, patterns) {
+  return meshMatchScore(meshName, patterns) > 0;
 }
 
 export function assignMeshesToSlots(meshNames, slots = DEFAULT_MESH_SLOTS) {
   const assigned = {};
   for (const slot of GUITAR_3D_SLOTS) assigned[slot] = [];
   const used = new Set();
-  for (const slot of GUITAR_3D_SLOTS) {
-    for (const name of meshNames || []) {
-      if (used.has(name)) continue;
-      if (!meshNameMatches(name, slots[slot])) continue;
-      assigned[slot].push(name);
-      used.add(name);
+  for (const name of meshNames || []) {
+    if (used.has(name)) continue;
+    let bestSlot = "";
+    let bestScore = 0;
+    for (const slot of GUITAR_3D_SLOTS) {
+      const score = meshMatchScore(name, slots[slot]);
+      if (score > bestScore) {
+        bestSlot = slot;
+        bestScore = score;
+      }
     }
+    if (!bestSlot) continue;
+    assigned[bestSlot].push(name);
+    used.add(name);
   }
   return assigned;
 }
@@ -229,38 +256,106 @@ function finishColorHex(finishColor) {
   return choiceFinishTint(finishColor);
 }
 
+/** Catalog wood hues from existing option ids/names — not a shared grain texture. */
+const WOOD_TONES = {
+  "gaboon ebony": "#16110e",
+  "pale moon ebony": "#cbb892",
+  "indian rosewood": "#4a2a22",
+  "hard maple": "#ead8b0",
+  "flame maple": "#e2c48a",
+  "flamed maple": "#e2c48a",
+  "spalted maple": "#d8c9a0",
+  "roasted maple": "#c4a06a",
+  "swamp ash": "#d2c09a",
+  "trac viet": "#3a2216",
+  "cam viet": "#5c2e1a",
+  "buckeye burl": "#a45c32",
+  "zebra wood": "#c4a060",
+  "quilted maple": "#e0c49a",
+  "exotic figured": "#c48a4a",
+  purpleheart: "#5a2040",
+  rosewood: "#4a2a22",
+  mahogany: "#703c28",
+  sapele: "#8a4a2e",
+  ebony: "#1c1410",
+  maple: "#ead8b0",
+  alder: "#c4a06a",
+  walnut: "#5a3a28",
+  teak: "#9c6a38",
+  ziricote: "#2c2418",
+  exotic: "#b57a40",
+  trac: "#3a2216",
+  cam: "#5c2e1a",
+  ash: "#d2c09a",
+};
+
+const WOOD_TONE_KEYS = Object.keys(WOOD_TONES).sort((left, right) => right.length - left.length);
+
+export function woodToneFromOption(option) {
+  if (!option) return "";
+  const swatch = trimmedString(option.swatch || asObject(option.attributes).swatch);
+  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(swatch)) return swatch;
+  const hay = foldChoiceText(
+    [option.id, option.code, option.name, option.label, ...optionAliases(option)].filter(Boolean).join(" "),
+  );
+  if (!hay) return "";
+  for (const key of WOOD_TONE_KEYS) {
+    if (hay.includes(foldChoiceText(key))) return WOOD_TONES[key];
+  }
+  return "";
+}
+
+function catalogWoodImage(option) {
+  return trimmedString(option?.image || asObject(option?.attributes).image);
+}
+
+function woodMapsForOption(option, registered) {
+  const fromPbr = collectMaps(registered) || collectMaps(option);
+  if (fromPbr) {
+    return { maps: fromPbr, uvRepeat: registered?.uvRepeat || [1, 1], source: registered ? "registry" : "option-attributes" };
+  }
+  const image = catalogWoodImage(option);
+  if (image) {
+    return { maps: { map: image }, uvRepeat: registered?.uvRepeat || [2, 2], source: "catalog-image" };
+  }
+  return { maps: null, uvRepeat: [1, 1], source: "" };
+}
+
 function woodIntent(option, woods, slot, colorOption) {
-  const tint = finishColorHex(colorOption);
-  const replaceAlbedo = Boolean(tint) && !choiceFinishKeepsWoodGrain(colorOption);
+  const finishTint = finishColorHex(colorOption);
+  const replaceAlbedo = Boolean(finishTint) && !choiceFinishKeepsWoodGrain(colorOption);
+  const woodTint = woodToneFromOption(option);
   if (!option || optionLooksLikeNone(option)) {
+    const tint = replaceAlbedo ? finishTint : finishTint;
     return {
       slot,
       applied: Boolean(tint),
       reason: tint ? "part-finish-color" : "none-or-empty",
-      tint,
+      tint: tint || "",
       replaceAlbedo,
     };
   }
   const registered = findByKeys(woods, option);
-  const maps = collectMaps(registered) || collectMaps(option);
-  if (!maps) {
+  const mapped = woodMapsForOption(option, registered);
+  const tint = replaceAlbedo ? finishTint : (mapped.maps ? "#ffffff" : woodTint || finishTint);
+  if (!mapped.maps) {
     return {
       slot,
       applied: Boolean(tint),
-      reason: tint ? "part-finish-color" : "no-pbr-maps",
+      reason: tint ? (replaceAlbedo ? "part-finish-color" : "wood-tone") : "no-pbr-maps",
       optionId: option.id || option.code || "",
-      tint,
-      replaceAlbedo,
+      tint: tint || "",
+      replaceAlbedo: replaceAlbedo || Boolean(woodTint),
     };
   }
   return {
     slot,
     applied: true,
-    reason: registered ? "registry" : "option-attributes",
+    reason: mapped.source,
     optionId: option.id || option.code || "",
-    maps,
-    uvRepeat: registered?.uvRepeat || [1, 1],
-    tint,
+    maps: mapped.maps,
+    uvRepeat: mapped.uvRepeat,
+    tint: tint || "#ffffff",
     replaceAlbedo,
   };
 }
@@ -293,10 +388,9 @@ export function resolveGuitar3dMaterials(builder = {}, woods = WIZARD_GUITAR_3D_
   const sheen = sheenFromFinish(builder.finishType);
   const tint = finishColorHex(builder.finishColor);
   const body = woodIntent(builder.bodyWood, woods, "body", builder.bodyFinishColor);
-  const topColor = optionLooksLikeNone(builder.topWood)
-    ? null
-    : (builder.topFinishColor || builder.bodyFinishColor);
-  const top = woodIntent(builder.topWood, woods, "top", topColor);
+  const top = optionLooksLikeNone(builder.topWood)
+    ? woodIntent(builder.bodyWood, woods, "top", builder.bodyFinishColor)
+    : woodIntent(builder.topWood, woods, "top", builder.topFinishColor);
   const neck = woodIntent(builder.neckWood, woods, "neck", builder.neckFinishColor);
   const fretboard = woodIntent(builder.fingerboardWood, woods, "fretboard", builder.fretboardFinishColor);
   return {
@@ -307,7 +401,7 @@ export function resolveGuitar3dMaterials(builder = {}, woods = WIZARD_GUITAR_3D_
     headstock: {
       slot: "headstock",
       applied: Boolean(neck.tint),
-      reason: neck.tint ? "neck-finish-color" : "no-dedicated-asset",
+      reason: neck.tint ? (neck.reason === "wood-tone" ? "wood-tone" : "neck-finish-color") : "no-dedicated-asset",
       tint: neck.tint || "",
       replaceAlbedo: Boolean(neck.replaceAlbedo),
     },
@@ -323,6 +417,21 @@ export function resolveGuitar3dMaterials(builder = {}, woods = WIZARD_GUITAR_3D_
   };
 }
 
+function resolveMaterialMapUrls(materials, resolveUpload) {
+  if (!materials) return materials;
+  const next = { ...materials };
+  for (const slot of GUITAR_3D_SLOTS) {
+    const maps = next[slot]?.maps;
+    if (!maps) continue;
+    const resolved = {};
+    for (const [key, path] of Object.entries(maps)) {
+      resolved[key] = guitar3dSrc(path, resolveUpload) || path;
+    }
+    next[slot] = { ...next[slot], maps: resolved };
+  }
+  return next;
+}
+
 export function resolveGuitar3d(
   builder = {},
   {
@@ -332,7 +441,10 @@ export function resolveGuitar3d(
     resolveUpload,
   } = {},
 ) {
-  const materials = resolveGuitar3dMaterials(builder, woods, hardware);
+  const materials = resolveMaterialMapUrls(
+    resolveGuitar3dMaterials(builder, woods, hardware),
+    resolveUpload,
+  );
   const shape = builder.shape;
   if (!shape) {
     return { mode: "fallback-2d", reason: "no-shape", model: null, materials, keys: {} };

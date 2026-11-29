@@ -124,6 +124,35 @@ function toPhysical(source) {
 function applyIntent(material, slot, materials, textures) {
   const intent = materials?.[slot];
   const finish = materials?.finish;
+  if (WOOD_SLOTS.has(slot)) {
+    const tint = intent?.tint || "";
+    material.vertexColors = false;
+    if (intent?.replaceAlbedo) {
+      material.map = null;
+      if (tint) material.color = new Color(tint);
+    } else if (intent?.maps?.map) {
+      const tex = textures[`${slot}:map`] || null;
+      material.map = tex;
+      if (tex && Array.isArray(intent.uvRepeat)) {
+        tex.repeat.set(intent.uvRepeat[0] || 1, intent.uvRepeat[1] || 1);
+      }
+      material.color = new Color(tint || "#ffffff");
+    } else if (tint) {
+      material.map = null;
+      material.color = new Color(tint);
+    }
+    if (intent?.maps?.normalMap) {
+      material.normalMap = textures[`${slot}:normalMap`] || material.normalMap;
+    }
+    if (finish?.sheenPreset) {
+      material.roughness = finish.sheenPreset.roughness;
+      material.clearcoat = finish.sheenPreset.clearcoat;
+      material.clearcoatRoughness = finish.sheenPreset.clearcoatRoughness;
+      material.metalness = 0;
+    }
+    material.needsUpdate = true;
+    return;
+  }
   if (intent?.applied && intent.maps) {
     if (intent.maps.map) material.map = textures[`${slot}:map`] || material.map;
     if (intent.maps.normalMap) material.normalMap = textures[`${slot}:normalMap`] || material.normalMap;
@@ -134,26 +163,8 @@ function applyIntent(material, slot, materials, textures) {
       material.metalnessMap = textures[`${slot}:metalnessMap`] || material.metalnessMap;
     }
     if (intent.maps.aoMap) material.aoMap = textures[`${slot}:aoMap`] || material.aoMap;
-    const repeat = intent.uvRepeat;
-    if (Array.isArray(repeat) && material.map) {
-      material.map.repeat.set(repeat[0] || 1, repeat[1] || 1);
-    }
   }
-  const tint = intent?.tint || "";
-  if (WOOD_SLOTS.has(slot) && tint) {
-    material.color = new Color(tint);
-    material.vertexColors = false;
-    if (intent?.replaceAlbedo) {
-      material.map = null;
-    }
-  }
-  if (WOOD_SLOTS.has(slot) && finish?.sheenPreset) {
-    material.roughness = finish.sheenPreset.roughness;
-    material.clearcoat = finish.sheenPreset.clearcoat;
-    material.clearcoatRoughness = finish.sheenPreset.clearcoatRoughness;
-    material.metalness = 0;
-  }
-  if (!WOOD_SLOTS.has(slot) && intent?.applied) {
+  if (intent?.applied) {
     if (intent.color && /^#/i.test(intent.color)) material.color = new Color(intent.color);
     if (typeof intent.metalness === "number") material.metalness = intent.metalness;
     if (typeof intent.roughness === "number") material.roughness = intent.roughness;

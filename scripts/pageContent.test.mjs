@@ -32,12 +32,18 @@ test("default about and build-process copy exists in English and Vietnamese", ()
   const aboutVi = defaultLocaleContent("about", "vi");
   const processEn = defaultLocaleContent("build-process", "en");
   const processVi = defaultLocaleContent("build-process", "vi");
+  const howEn = defaultLocaleContent("how-to-build", "en");
+  const howVi = defaultLocaleContent("how-to-build", "vi");
   assert.equal(aboutEn.sections.some((section) => section.type === "hero"), true);
   assert.equal(aboutVi.sections[0].title, tFor("vi", "about.title"));
   assert.notEqual(aboutEn.sections[0].title, aboutVi.sections[0].title);
   assert.equal(processEn.sections.filter((section) => section.type === "process-step").length, 6);
   assert.equal(processVi.sections.filter((section) => section.type === "process-step").length, 6);
   assert.equal(aboutEn.sections.find((section) => section.id === "about-cta").ctaUrl, "/custom-build");
+  assert.equal(howEn.sections.filter((section) => section.type === "process-step").length, 6);
+  assert.equal(howVi.sections.filter((section) => section.type === "process-step").length, 6);
+  assert.equal(howEn.sections.find((section) => section.id === "how-to-build-cta").ctaUrl, "/custom-build");
+  assert.notEqual(howEn.sections.find((section) => section.id === "how-to-build-instrumentShape").body, howVi.sections.find((section) => section.id === "how-to-build-instrumentShape").body);
 });
 
 test("public visitors keep fallback copy when the API has no published document", () => {
@@ -87,12 +93,14 @@ test("admin editor hydrates from published when draft is empty and does not inve
 });
 
 test("inline editor and page manager share page keys and reorder helpers", () => {
-  assert.deepEqual(PAGE_KEYS, ["about", "build-process", "services", "contact"]);
+  assert.deepEqual(PAGE_KEYS, ["about", "build-process", "how-to-build", "services", "contact"]);
   assert.equal(isPageKey("about"), true);
+  assert.equal(isPageKey("how-to-build"), true);
   assert.equal(isPageKey("services"), true);
   assert.equal(isPageKey("contact"), true);
   assert.equal(isPageKey("home"), false);
   assert.equal(publicPagePath("build-process"), "/build-process");
+  assert.equal(publicPagePath("how-to-build"), "/how-to-build");
   assert.equal(publicPagePath("services"), "/services");
   assert.equal(publicPagePath("contact"), "/contact");
   const moved = moveSection([{ id: "a" }, { id: "b" }, { id: "c" }], 1, -1);

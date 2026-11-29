@@ -1,6 +1,7 @@
 import { useState } from "react";
 import GuitarPreviewFrame from "./GuitarPreviewFrame.jsx";
 import WizardConfigSummaryModal from "./WizardConfigSummaryModal.jsx";
+import WizardHowToBuildModal from "./WizardHowToBuildModal.jsx";
 
 const captionClass =
   "px-1 py-1 text-[10px] uppercase tracking-[0.2em] sm:text-[11px] sm:tracking-[0.22em]";
@@ -13,6 +14,7 @@ export default function WizardLivePanel({
   slot = "any",
 }) {
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [howToOpen, setHowToOpen] = useState(false);
 
   return (
     <>
@@ -28,11 +30,10 @@ export default function WizardLivePanel({
           </button>
           <button
             type="button"
-            disabled
-            aria-disabled="true"
-            className={`${captionClass} cursor-not-allowed text-muted/35`}
+            onClick={() => setHowToOpen(true)}
+            className={`${captionClass} text-gold transition-colors hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold`}
           >
-            {t("customBuild.summary.flipToBack")}
+            {t("customBuild.summary.howToBuild")}
           </button>
         </div>
       </aside>
@@ -42,6 +43,12 @@ export default function WizardLivePanel({
         t={t}
         language={language}
         onClose={() => setSummaryOpen(false)}
+      />
+      <WizardHowToBuildModal
+        open={howToOpen}
+        t={t}
+        language={language}
+        onClose={() => setHowToOpen(false)}
       />
     </>
   );

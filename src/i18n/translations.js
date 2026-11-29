@@ -14,6 +14,7 @@ export const translations = {
       gallery: "Journal",
       info: "Info",
       buildProcess: "Build Process",
+      howToBuild: "How to Build",
       about: "About",
       contact: "Contact",
       menu: "Menu",
@@ -515,6 +516,7 @@ export const translations = {
         pages: {
           about: "About",
           "build-process": "Build Process",
+          "how-to-build": "How to Build",
           services: "Services",
           contact: "Contact",
         },
@@ -1495,6 +1497,8 @@ export const translations = {
         collapse: "Hide options",
         closePanel: "Close",
         viewSummary: "View summary",
+        howToBuild: "How to build",
+        howToBuildFullPage: "Open full guide",
         previewAlt: "Reference guitar for this configuration",
         previewHint:
           "Body shape drawing, with uploaded wood grain and a finish swatch when those assets exist. Missing images keep this nearest valid guitar drawing.",
@@ -2150,6 +2154,48 @@ export const translations = {
         workshop: "Back of a hand-shaped guitar body",
       },
     },
+    howToBuild: {
+      eyebrow: "Custom Build",
+      title: "How to Build",
+      lede: "Use the Custom Build wizard to assemble a starting configuration. The workshop then reviews what can actually be made.",
+      intro:
+        "Start with instrument type, series, and body shape. After that step, the remaining groups stay on one screen so you can move through woods, electronics, and finish without leaving the live preview. Options only appear when they are compatible with earlier choices. The preview and summary update as you select. This is a conversation starter, not a confirmed order.",
+      steps: {
+        instrumentShape: {
+          title: "Instrument & Shape",
+          body: "Choose the instrument type, then the series and body shape. Scale length, string count, fretboard radius, and fret count follow from those choices. A custom scale is allowed in the listed range. Completing this step unlocks the rest of the wizard and the live guitar preview.",
+        },
+        bodyTop: {
+          title: "Body & Top",
+          body: "Choose the body wood and, when the series allows it, the number of pieces and a secondary wood. Then choose a top wood, or No top if the body wood should show on the face. Colour is not chosen here. Body, top, neck, and necktop colours sit in Finish & Details.",
+        },
+        neckFingerboard: {
+          title: "Neck & Fingerboard",
+          body: "Choose neck wood and construction, fingerboard wood, neck profile, and fret specification. Fret count usually comes from the instrument type. Headless layouts skip traditional tuners later in Electronics & Hardware.",
+        },
+        electronicsHardware: {
+          title: "Electronics & Hardware",
+          body: "Choose pickup configuration and type, bridge, tuners when they apply, hardware finish, and controls. If you will supply your own electronics and hardware, use that option. Workshop catalog choices in this step are then skipped.",
+        },
+        finishDetails: {
+          title: "Finish & Details",
+          body: "Choose the finish type, then a colour for body, body top, neck, and necktop separately. Add inlay or engraving only if you want them discussed. Special requests are optional notes for the workshop, not a locked specification.",
+        },
+        reviewSubmit: {
+          title: "Review & Submit",
+          body: "Check the summary, add your contact details, and confirm this is an enquiry. Submit sends the configuration to the workshop. It is not an order and not a final quote. The workshop replies after checking feasibility.",
+        },
+      },
+      notes: {
+        title: "Before you send",
+        body: "Your choices stay in this browser until you submit. If a combination is not listed, contact the workshop rather than forcing it. The 3D preview is a visual reference, not a guarantee of the finished instrument.",
+      },
+      cta: {
+        title: "Ready to start?",
+        body: "Open the Custom Build wizard and work through the groups in order. You can reopen this guide from the live preview at any time.",
+        button: "Start a custom build",
+      },
+    },
     process: {
       eyebrow: "Our Process",
       title: "Built with Purpose. Crafted to Perfection.",
@@ -2542,6 +2588,10 @@ export const translations = {
         title: "Our Process",
         description: "From selected wood to a finished instrument, every stage is shaped by hand.",
       },
+      howToBuild: {
+        title: "How to Build",
+        description: "How to use the Custom Build wizard to send a configuration to the workshop.",
+      },
       about: {
         title: "About",
         description: "From writing code to crafting guitars.",
@@ -2571,6 +2621,7 @@ export const translations = {
       gallery: "Journal",
       info: "Thông tin",
       buildProcess: "Quy trình",
+      howToBuild: "How to Build",
       about: "Giới thiệu",
       contact: "Liên hệ",
       menu: "Menu",
@@ -3071,6 +3122,7 @@ export const translations = {
         pages: {
           about: "Giới thiệu",
           "build-process": "Quy trình",
+          "how-to-build": "How to Build",
           services: "Dịch vụ",
           contact: "Liên hệ",
         },
@@ -4051,6 +4103,8 @@ export const translations = {
         collapse: "Ẩn lựa chọn",
         closePanel: "Đóng",
         viewSummary: "Xem tóm tắt",
+        howToBuild: "How to build",
+        howToBuildFullPage: "Xem hướng dẫn đầy đủ",
         previewAlt: "Ảnh tham khảo cho cấu hình này",
         previewHint:
           "Hình dáng thân đàn, kết hợp vân gỗ đã tải lên và swatch finish khi có dữ liệu. Nếu thiếu ảnh, giữ hình đàn hợp lệ gần nhất.",
@@ -4710,6 +4764,48 @@ export const translations = {
         workshop: "Mặt sau thân guitar được tạo hình thủ công",
       },
     },
+    howToBuild: {
+      eyebrow: "Custom Build",
+      title: "How to Build",
+      lede: "Dùng wizard Custom Build để ghép một cấu hình khởi đầu. Xưởng sẽ xem lại những gì thực sự có thể làm.",
+      intro:
+        "Bắt đầu với loại nhạc cụ, series và dáng thân. Sau bước đó, các nhóm còn lại nằm trên cùng một màn hình để bạn chọn gỗ, electronics và finish mà không rời preview. Chỉ hiện lựa chọn tương thích với các bước trước. Preview và tóm tắt cập nhật khi bạn chọn. Đây là điểm bắt đầu trao đổi, chưa phải đơn hàng đã xác nhận.",
+      steps: {
+        instrumentShape: {
+          title: "Nhạc cụ & dáng đàn",
+          body: "Chọn loại nhạc cụ, rồi series và dáng thân. Scale length, số dây, radius fretboard và số fret đi theo những lựa chọn đó. Custom scale được phép trong khoảng đã nêu. Hoàn thành bước này sẽ mở phần còn lại của wizard và preview đàn.",
+        },
+        bodyTop: {
+          title: "Thân đàn & mặt đàn",
+          body: "Chọn gỗ thân và, khi series cho phép, số mảnh cùng gỗ phụ. Sau đó chọn gỗ mặt, hoặc No top nếu muốn gỗ thân hiện trên mặt đàn. Màu không chọn ở đây. Màu body, mặt, cần và necktop nằm ở Finish & chi tiết.",
+        },
+        neckFingerboard: {
+          title: "Cần đàn & fingerboard",
+          body: "Chọn gỗ cần và cách dựng cần, gỗ fingerboard, profile cần và thông số fret. Số fret thường lấy từ loại nhạc cụ. Bố cục headless sẽ bỏ tuners truyền thống ở bước Electronics & hardware.",
+        },
+        electronicsHardware: {
+          title: "Electronics & hardware",
+          body: "Chọn cấu hình và loại pickup, bridge, tuners khi áp dụng, finish hardware và controls. Nếu bạn tự cung cấp electronics và hardware, dùng lựa chọn đó. Các option catalog của xưởng ở bước này sẽ bị bỏ qua.",
+        },
+        finishDetails: {
+          title: "Finish & chi tiết",
+          body: "Chọn loại finish, rồi màu riêng cho body, mặt đàn, cần và necktop. Chỉ thêm inlay hoặc khắc nếu muốn trao đổi. Yêu cầu thêm là ghi chú tùy chọn cho xưởng, chưa phải thông số chốt.",
+        },
+        reviewSubmit: {
+          title: "Xem lại & gửi",
+          body: "Kiểm tra tóm tắt, điền thông tin liên hệ, và xác nhận đây là enquiry. Gửi sẽ chuyển cấu hình tới xưởng. Đây không phải đơn hàng và không phải báo giá cuối. Xưởng phản hồi sau khi kiểm tra khả thi.",
+        },
+      },
+      notes: {
+        title: "Trước khi gửi",
+        body: "Lựa chọn được giữ trên trình duyệt này cho đến khi bạn gửi. Nếu tổ hợp không có trong danh sách, hãy liên hệ xưởng thay vì ép chọn. Preview 3D chỉ là tham khảo hình, không cam kết nhạc cụ hoàn thiện.",
+      },
+      cta: {
+        title: "Sẵn sàng bắt đầu?",
+        body: "Mở wizard Custom Build và đi lần lượt các nhóm. Bạn có thể mở lại hướng dẫn này từ preview bất cứ lúc nào.",
+        button: "Bắt đầu custom build",
+      },
+    },
     process: {
       eyebrow: "Quy trình chế tác",
       title: "Built with Purpose. Crafted to Perfection.",
@@ -5101,6 +5197,10 @@ export const translations = {
       buildProcess: {
         title: "Quy trình chế tác",
         description: "Từ gỗ được chọn đến nhạc cụ hoàn thiện, mỗi công đoạn đều được làm bằng tay.",
+      },
+      howToBuild: {
+        title: "How to Build",
+        description: "Cách dùng wizard Custom Build để gửi cấu hình tới xưởng.",
       },
       about: {
         title: "Giới thiệu",

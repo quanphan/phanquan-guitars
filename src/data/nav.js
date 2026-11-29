@@ -7,6 +7,7 @@ export const PRIMARY_NAV_LINKS = [
 
 export const INFO_NAV_LINKS = [
   { to: "/build-process", key: "nav.buildProcess" },
+  { to: "/how-to-build", key: "nav.howToBuild" },
   { to: "/about", key: "nav.about" },
   { to: "/contact", key: "nav.contact" },
 ];

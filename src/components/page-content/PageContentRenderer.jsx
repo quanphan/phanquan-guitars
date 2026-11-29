@@ -72,23 +72,35 @@ function StorySection({ heading, image, reverse = false, lead = false, children 
 }
 
 function ProcessSection({ section, image, reverse, priority = false, lead = false }) {
+  const copy = (
+    <Reveal className={`min-w-0 ${image.src && reverse ? "lg:order-1" : ""}`} delay={image.src ? 80 : 0}>
+      {section.number ? <p className="text-[11px] uppercase tracking-[0.32em] text-gold">{section.number}</p> : null}
+      {section.title ? (
+        <h2 className={`${section.number ? "mt-4" : ""} font-display text-3xl tracking-wide text-ivory sm:text-4xl`}>
+          {section.title}
+        </h2>
+      ) : null}
+      <div className="mt-6 max-w-xl space-y-5 text-base leading-relaxed text-muted sm:text-lg">
+        <Paragraphs text={section.body} />
+        {section.subtitle ? (
+          <p className="font-display text-xl italic tracking-wide text-ivory/90 sm:text-2xl">{section.subtitle}</p>
+        ) : null}
+      </div>
+    </Reveal>
+  );
+  if (!image.src) {
+    return (
+      <section className={`mx-auto max-w-7xl px-6 lg:px-10 ${sectionTop(lead, "pt-12 lg:pt-16")}`}>
+        {copy}
+      </section>
+    );
+  }
   return (
     <section className={`mx-auto grid max-w-7xl items-start gap-10 px-6 lg:grid-cols-2 lg:gap-16 lg:px-10 ${sectionTop(lead, "pt-12 lg:pt-16")}`}>
       <Reveal className={`min-w-0 ${reverse ? "lg:order-2" : ""}`}>
         <StoryImage src={image.src} srcSet={image.srcSet} alt={section.imageAlt} wide priority={priority} />
       </Reveal>
-      <Reveal className={`min-w-0 ${reverse ? "lg:order-1" : ""}`} delay={80}>
-        {section.number ? <p className="text-[11px] uppercase tracking-[0.32em] text-gold">{section.number}</p> : null}
-        {section.title ? (
-          <h2 className="mt-4 font-display text-3xl tracking-wide text-ivory sm:text-4xl">{section.title}</h2>
-        ) : null}
-        <div className="mt-6 max-w-xl space-y-5 text-base leading-relaxed text-muted sm:text-lg">
-          <Paragraphs text={section.body} />
-          {section.subtitle ? (
-            <p className="font-display text-xl italic tracking-wide text-ivory/90 sm:text-2xl">{section.subtitle}</p>
-          ) : null}
-        </div>
-      </Reveal>
+      {copy}
     </section>
   );
 }

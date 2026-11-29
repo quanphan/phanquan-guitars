@@ -10,6 +10,7 @@ import {
   optionModelUrl,
   resolveGuitar3d,
   resolveGuitar3dMaterials,
+  woodToneFromOption,
   WIZARD_GUITAR_3D_ASSET_SPEC,
   WIZARD_GUITAR_3D_MODELS,
   WIZARD_GUITAR_3D_WOODS,
@@ -109,18 +110,19 @@ test("part finish colors tint matching 3D slots before a global Colour is chosen
     bodyFinishColor: { id: "natural-wood", swatch: "#8b5a2b" },
     neckFinishColor: { id: "natural-dark-figure", swatch: "#3d2b1f" },
   });
-  assert.equal(materials.body.tint, "#8b5a2b");
+  assert.equal(materials.body.tint, "#c4a06a");
   assert.equal(materials.body.applied, true);
-  assert.equal(materials.neck.tint, "#3d2b1f");
+  assert.equal(materials.neck.tint, "#ead8b0");
   assert.equal(materials.finish.color, "");
 });
 
-test("named finish colours tint even without a hex swatch, and top inherits body", () => {
+test("named finish colours tint even without a hex swatch; top wood stays independent", () => {
   const materials = resolveGuitar3dMaterials({
     bodyWood: { id: "alder" },
     topWood: { id: "maple" },
     neckWood: { id: "maple" },
     bodyFinishColor: { id: "metallic", name: "Metallic" },
+    topFinishColor: { id: "metallic", name: "Metallic" },
     neckFinishColor: { id: "black", label: "Black" },
     finishColor: { id: "natural-wood", swatch: "#8b5a2b" },
   });
@@ -132,15 +134,22 @@ test("named finish colours tint even without a hex swatch, and top inherits body
   assert.notEqual(materials.body.tint, materials.finish.color);
 });
 
-test("wood and hardware without PBR assets do not invent materials", () => {
+test("catalog wood photos drive body top neck and necktop meshes", () => {
+  assert.equal(woodToneFromOption({ id: "alder" }), "#c4a06a");
+  assert.equal(woodToneFromOption({ name: "Trắc Việt" }), "#3a2216");
+  assert.equal(woodToneFromOption({ label: "Gaboon Ebony" }), "#16110e");
   const materials = resolveGuitar3dMaterials({
     bodyWood: { id: "alder", image: "/uploads/alder-photo.jpg" },
     topWood: { id: "maple", image: "/uploads/maple-photo.jpg" },
+    neckWood: { name: "Hard maple", image: "/uploads/neck-maple.jpg" },
+    fingerboardWood: { name: "Ebony", image: "/uploads/ebony.jpg" },
     hardwareFinish: { id: "black" },
   });
-  assert.equal(materials.body.applied, false);
-  assert.equal(materials.body.reason, "no-pbr-maps");
-  assert.equal(materials.top.applied, false);
+  assert.equal(materials.body.maps.map, "/uploads/alder-photo.jpg");
+  assert.equal(materials.top.maps.map, "/uploads/maple-photo.jpg");
+  assert.equal(materials.neck.maps.map, "/uploads/neck-maple.jpg");
+  assert.equal(materials.fretboard.maps.map, "/uploads/ebony.jpg");
+  assert.equal(materials.body.tint, "#ffffff");
   assert.equal(materials.hardware.applied, false);
 });
 
@@ -157,7 +166,8 @@ test("registered unique wood maps apply only to the matching option", () => {
   );
   assert.equal(materials.body.applied, true);
   assert.equal(materials.body.maps.map, "/textures/wood/alder/albedo.jpg");
-  assert.equal(materials.top.applied, false);
+  assert.equal(materials.top.maps, undefined);
+  assert.equal(materials.top.reason, "wood-tone");
   assert.equal(materials.finish.sheen, "gloss");
   assert.equal(materials.finish.color, "#8b5a2b");
   assert.equal(materials.finish.applied, true);
@@ -168,6 +178,14 @@ test("none top wood does not apply a top material", () => {
   const materials = resolveGuitar3dMaterials({ topWood: { id: "none", kind: "none" } }, woods);
   assert.equal(materials.top.applied, false);
   assert.equal(materials.top.reason, "none-or-empty");
+});
+
+test("none top still shows body wood on the front top mesh", () => {
+  const materials = resolveGuitar3dMaterials({
+    bodyWood: { id: "mahogany", image: "/uploads/mahogany.jpg" },
+    topWood: { id: "none", kind: "none" },
+  });
+  assert.equal(materials.top.maps.map, "/uploads/mahogany.jpg");
 });
 
 test("finish sheen is ignored when the catalog value has no preset", () => {
@@ -209,6 +227,11 @@ test("mesh names map to slots without substring false positives", () => {
   assert.deepEqual(assigned.top, ["Top"]);
   assert.deepEqual(assigned.hardware, ["Tuner_L"]);
   assert.deepEqual(assigned.pickups, []);
+  const named = assignMeshesToSlots(["Body", "Body_top", "Neck", "Neck_top"]);
+  assert.deepEqual(named.body, ["Body"]);
+  assert.deepEqual(named.top, ["Body_top"]);
+  assert.deepEqual(named.neck, ["Neck"]);
+  assert.deepEqual(named.fretboard, ["Neck_top"]);
 });
 
 test("preview camera pulls back far enough to fit a tall guitar in a portrait frame", () => {

@@ -37,7 +37,7 @@ test("mobile menu still uses the current primary and info links", () => {
   );
   assert.deepEqual(
     INFO_NAV_LINKS.map((link) => link.to),
-    ["/build-process", "/about", "/contact"],
+    ["/build-process", "/how-to-build", "/about", "/contact"],
   );
 });
 

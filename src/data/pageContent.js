@@ -1,6 +1,15 @@
 import { tFor } from "../i18n/translations.js";
 
-export const PAGE_KEYS = ["about", "build-process", "services", "contact"];
+export const PAGE_KEYS = ["about", "build-process", "how-to-build", "services", "contact"];
+export const HOW_TO_BUILD_PAGE_KEY = "how-to-build";
+export const HOW_TO_BUILD_STEPS = [
+  { id: "instrumentShape", number: "01" },
+  { id: "bodyTop", number: "02" },
+  { id: "neckFingerboard", number: "03" },
+  { id: "electronicsHardware", number: "04" },
+  { id: "finishDetails", number: "05" },
+  { id: "reviewSubmit", number: "06" },
+];
 export const SERVICES_EXPERTISE_SECTION_ID = "services-expertise";
 export const CONTACT_HERO_SECTION_ID = "contact-hero";
 export const SHARED_IMAGE_FIELDS = ["image", "imageSecondary"];
@@ -131,6 +140,49 @@ export function defaultLocaleContent(pageKey, language) {
           title: copyValue(tFor, language, "process.cta.title"),
           body: copyValue(tFor, language, "process.cta.body"),
           ctaLabel: copyValue(tFor, language, "process.cta.button"),
+          ctaUrl: "/custom-build",
+          layout: "center",
+        },
+      ],
+    };
+  }
+  if (pageKey === HOW_TO_BUILD_PAGE_KEY) {
+    return {
+      title: copyValue(tFor, language, "howToBuild.title"),
+      sections: [
+        {
+          ...emptySection("hero"),
+          id: "how-to-build-hero",
+          title: copyValue(tFor, language, "howToBuild.title"),
+          subtitle: copyValue(tFor, language, "howToBuild.eyebrow"),
+          body: copyValue(tFor, language, "howToBuild.lede"),
+          layout: "center",
+        },
+        {
+          ...emptySection("text"),
+          id: "how-to-build-intro",
+          body: copyValue(tFor, language, "howToBuild.intro"),
+        },
+        ...HOW_TO_BUILD_STEPS.map((step) => ({
+          ...emptySection("process-step"),
+          id: `how-to-build-${step.id}`,
+          title: copyValue(tFor, language, `howToBuild.steps.${step.id}.title`),
+          body: copyValue(tFor, language, `howToBuild.steps.${step.id}.body`),
+          number: step.number,
+          layout: "image-left",
+        })),
+        {
+          ...emptySection("text"),
+          id: "how-to-build-notes",
+          title: copyValue(tFor, language, "howToBuild.notes.title"),
+          body: copyValue(tFor, language, "howToBuild.notes.body"),
+        },
+        {
+          ...emptySection("cta"),
+          id: "how-to-build-cta",
+          title: copyValue(tFor, language, "howToBuild.cta.title"),
+          body: copyValue(tFor, language, "howToBuild.cta.body"),
+          ctaLabel: copyValue(tFor, language, "howToBuild.cta.button"),
           ctaUrl: "/custom-build",
           layout: "center",
         },
@@ -274,6 +326,7 @@ export function duplicateSection(sections, index) {
 
 export function publicPagePath(pageKey) {
   if (pageKey === "build-process") return "/build-process";
+  if (pageKey === HOW_TO_BUILD_PAGE_KEY) return "/how-to-build";
   if (pageKey === "services") return "/services";
   if (pageKey === "contact") return "/contact";
   return "/about";
