@@ -3,6 +3,7 @@ import { Canvas, useThree } from "@react-three/fiber";
 import { OrbitControls, useGLTF } from "@react-three/drei";
 import {
   Box3,
+  ClampToEdgeWrapping,
   Color,
   LinearSRGBColorSpace,
   MeshPhysicalMaterial,
@@ -68,8 +69,8 @@ function useTextureMap(urls) {
           loader.load(
             url,
             (texture) => {
-              texture.wrapS = RepeatWrapping;
-              texture.wrapT = RepeatWrapping;
+              texture.wrapS = ClampToEdgeWrapping;
+              texture.wrapT = ClampToEdgeWrapping;
               texture.colorSpace = COLOR_MAPS.has(slotKey) ? SRGBColorSpace : LinearSRGBColorSpace;
               texture.anisotropy = 4;
               next[slotKey] = texture;
@@ -133,8 +134,13 @@ function applyIntent(material, slot, materials, textures) {
     } else if (intent?.maps?.map) {
       const tex = textures[`${slot}:map`] || null;
       material.map = tex;
-      if (tex && Array.isArray(intent.uvRepeat)) {
-        tex.repeat.set(intent.uvRepeat[0] || 1, intent.uvRepeat[1] || 1);
+      if (tex) {
+        const repeat = Array.isArray(intent.uvRepeat) ? intent.uvRepeat : [1, 1];
+        tex.repeat.set(repeat[0] || 1, repeat[1] || 1);
+        const wrap = intent.wrap === "repeat" ? RepeatWrapping : ClampToEdgeWrapping;
+        tex.wrapS = wrap;
+        tex.wrapT = wrap;
+        tex.needsUpdate = true;
       }
       material.color = new Color(tint || "#ffffff");
     } else if (tint) {
@@ -150,6 +156,7 @@ function applyIntent(material, slot, materials, textures) {
       material.clearcoatRoughness = finish.sheenPreset.clearcoatRoughness;
       material.metalness = 0;
     }
+    if (typeof intent?.metalness === "number") material.metalness = intent.metalness;
     material.needsUpdate = true;
     return;
   }

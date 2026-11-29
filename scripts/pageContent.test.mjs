@@ -40,8 +40,8 @@ test("default about and build-process copy exists in English and Vietnamese", ()
   assert.equal(processEn.sections.filter((section) => section.type === "process-step").length, 6);
   assert.equal(processVi.sections.filter((section) => section.type === "process-step").length, 6);
   assert.equal(aboutEn.sections.find((section) => section.id === "about-cta").ctaUrl, "/custom-build");
-  assert.equal(howEn.sections.filter((section) => section.type === "process-step").length, 6);
-  assert.equal(howVi.sections.filter((section) => section.type === "process-step").length, 6);
+  assert.equal(howEn.sections.filter((section) => section.type === "process-step").length, 7);
+  assert.equal(howVi.sections.filter((section) => section.type === "process-step").length, 7);
   assert.equal(howEn.sections.find((section) => section.id === "how-to-build-cta").ctaUrl, "/custom-build");
   assert.notEqual(howEn.sections.find((section) => section.id === "how-to-build-instrumentShape").body, howVi.sections.find((section) => section.id === "how-to-build-instrumentShape").body);
 });

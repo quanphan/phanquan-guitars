@@ -2156,43 +2156,95 @@ export const translations = {
     },
     howToBuild: {
       eyebrow: "Custom Build",
-      title: "How to Build",
-      lede: "Use the Custom Build wizard to assemble a starting configuration. The workshop then reviews what can actually be made.",
-      intro:
-        "Start with instrument type, series, and body shape. After that step, the remaining groups stay on one screen so you can move through woods, electronics, and finish without leaving the live preview. Options only appear when they are compatible with earlier choices. The preview and summary update as you select. This is a conversation starter, not a confirmed order.",
+      title: "How to Build Your Guitar",
+      lede: "Custom Build lets you choose shape, materials, configuration, and details to make an instrument with your own character.",
+      intro: [
+        "You do not need to know every technical specification. Work through the options in each group. If you are unsure about a choice, leave it open and discuss it with us.",
+        "A note on the preview: Guitar Preview is only a rough illustration of shape, colour, and material choices. It can differ from the colour, wood figure, proportions, and appearance of the finished instrument. Some options may also need to change to fit the design and what can actually be built. PhanQuan Guitars will review and confirm the final configuration before production begins.",
+      ],
       steps: {
         instrumentShape: {
           title: "Instrument & Shape",
-          body: "Choose the instrument type, then the series and body shape. Scale length, string count, fretboard radius, and fret count follow from those choices. A custom scale is allowed in the listed range. Completing this step unlocks the rest of the wizard and the live guitar preview.",
+          subtitle: "",
+          body: [
+            "Start by choosing the instrument you want built: Electric Guitar, Bass, Classical Guitar, or Acoustic Guitar, depending on what is currently offered.",
+            "Then choose a Series and a body shape that fits your style.",
+            "In this step you can also set basic specifications such as scale length, number of strings, fretboard radius, and number of frets when those options are available.",
+            "Some values depend on the instrument type, series, or body shape already chosen. If you use Custom Scale, enter a length or a range within the limits shown.",
+          ],
         },
         bodyTop: {
           title: "Body & Top",
-          body: "Choose the body wood and, when the series allows it, the number of pieces and a secondary wood. Then choose a top wood, or No top if the body wood should show on the face. Colour is not chosen here. Body, top, neck, and necktop colours sit in Finish & Details.",
+          subtitle: "",
+          body: [
+            "This step chooses the main materials that shape the look and character of the body.",
+            "You can choose body pieces when listed, the main body wood, and a top wood, or No Top when that fits the design.",
+            "Each wood has its own colour, figure, and character. Some choices depend on the series or body design.",
+            "Wood figure in the preview is only an illustration. Every natural board has its own grain and colour, so the finished instrument will not match the sample image exactly.",
+          ],
         },
         neckFingerboard: {
           title: "Neck & Fingerboard",
-          body: "Choose neck wood and construction, fingerboard wood, neck profile, and fret specification. Fret count usually comes from the instrument type. Headless layouts skip traditional tuners later in Electronics & Hardware.",
+          subtitle: "",
+          body: [
+            "Shape the neck and fingerboard around how you want the instrument to feel.",
+            "Choices may include neck pieces, neck wood, neck construction, neck profile, fingerboard wood, and fret specification.",
+            "These choices affect how the neck feels in the hand, how it is built, and how it looks.",
+            "Not every combination of materials and specifications works together. Some options are limited by the instrument configuration and the design already chosen.",
+          ],
         },
         electronicsHardware: {
           title: "Electronics & Hardware",
-          body: "Choose pickup configuration and type, bridge, tuners when they apply, hardware finish, and controls. If you will supply your own electronics and hardware, use that option. Workshop catalog choices in this step are then skipped.",
+          subtitle: "",
+          body: [
+            "Choose the electronics and hardware for the instrument.",
+            "Depending on the instrument type and the options offered, this can include pickups and pickup layout, control layout, bridge, tuners, hardware finish, and other parts.",
+            "Each instrument type has different requirements. A headless design, for example, uses a dedicated tuning and hardware system instead of some traditional parts.",
+            "If you are not sure which pickups, bridge, or hardware to choose, leave a note and we will advise.",
+          ],
         },
         finishDetails: {
           title: "Finish & Details",
-          body: "Choose the finish type, then a colour for body, body top, neck, and necktop separately. Add inlay or engraving only if you want them discussed. Special requests are optional notes for the workshop, not a locked specification.",
+          subtitle: "",
+          body: [
+            "This step sets the final look and the personal details of the instrument.",
+            "You can choose from the options offered, such as finish type, finish colour, natural, transparent, solid, or metallic where available, binding and decorative details, inlays, engraving, and other ornaments.",
+            "With transparent colours, natural wood figure can still show through the colour. Solid is usually an opaque coat that covers most of the grain.",
+            "Colours on screen are a reference only. The finished colour also depends on the wood, its figure, the finishing process, lighting, and the final top coat.",
+          ],
+        },
+        specialRequests: {
+          title: "Special Requests",
+          subtitle: "",
+          body: [
+            "If you have an idea that is not covered by the listed options, write it in Special Requests.",
+            "Examples include colour or finish effects, design changes, hardware or electronics notes, inlay, engraving, personal details, and notes about playing feel or intended use.",
+            "You can also leave this section empty if you have nothing extra to add.",
+          ],
         },
         reviewSubmit: {
           title: "Review & Submit",
-          body: "Check the summary, add your contact details, and confirm this is an enquiry. Submit sends the configuration to the workshop. It is not an order and not a final quote. The workshop replies after checking feasibility.",
+          subtitle: "",
+          body: [
+            "When your choices are complete, review the full configuration in View Summary.",
+            "Check the instrument type, body shape, materials, specifications, pickups, hardware, and finish details.",
+            "When you are ready, send the configuration to PhanQuan Guitars so we can receive it and continue the conversation.",
+            "Sending a configuration does not lock the design or start production right away. We will review compatibility, what can be built, materials, parts, and any special requests. If something needs to change, we will discuss it with you before confirming the final configuration, cost, and build time.",
+          ],
         },
       },
       notes: {
-        title: "Before you send",
-        body: "Your choices stay in this browser until you submit. If a combination is not listed, contact the workshop rather than forcing it. The 3D preview is a visual reference, not a guarantee of the finished instrument.",
+        title: "A note about Guitar Preview",
+        body: [
+          "Guitar Preview is there to help you picture the instrument from the choices in the Custom Build wizard.",
+          "It is a simulation, not a technical drawing and not an accurate render of the finished product.",
+          "Differences can appear in natural colour and wood figure; gloss, transparency, and metallic effect of the finish; the size or placement of some details; the real shape of parts and hardware; and details that must change for technical reasons during the build.",
+          "PhanQuan Guitars will confirm the actual design and configuration with you before building begins.",
+        ],
       },
       cta: {
-        title: "Ready to start?",
-        body: "Open the Custom Build wizard and work through the groups in order. You can reopen this guide from the live preview at any time.",
+        title: "Thank you for choosing PhanQuan Guitars",
+        body: "Start a Custom Build when you are ready. We will confirm the real design and configuration with you before craft begins.",
         button: "Start a custom build",
       },
     },
@@ -2589,7 +2641,7 @@ export const translations = {
         description: "From selected wood to a finished instrument, every stage is shaped by hand.",
       },
       howToBuild: {
-        title: "How to Build",
+        title: "How to Build Your Guitar",
         description: "How to use the Custom Build wizard to send a configuration to the workshop.",
       },
       about: {
@@ -4766,43 +4818,95 @@ export const translations = {
     },
     howToBuild: {
       eyebrow: "Custom Build",
-      title: "How to Build",
-      lede: "Dùng wizard Custom Build để ghép một cấu hình khởi đầu. Xưởng sẽ xem lại những gì thực sự có thể làm.",
-      intro:
-        "Bắt đầu với loại nhạc cụ, series và dáng thân. Sau bước đó, các nhóm còn lại nằm trên cùng một màn hình để bạn chọn gỗ, electronics và finish mà không rời preview. Chỉ hiện lựa chọn tương thích với các bước trước. Preview và tóm tắt cập nhật khi bạn chọn. Đây là điểm bắt đầu trao đổi, chưa phải đơn hàng đã xác nhận.",
+      title: "Hướng dẫn tạo cây đàn của bạn",
+      lede: "Custom Build cho phép bạn lựa chọn kiểu dáng, vật liệu, cấu hình và các chi tiết theo sở thích riêng để tạo nên cây đàn mang dấu ấn cá nhân.",
+      intro: [
+        "Bạn không cần phải am hiểu tất cả các thông số kỹ thuật. Hãy lần lượt chọn những tùy chọn có sẵn trong từng nhóm. Nếu chưa chắc chắn về một lựa chọn, bạn có thể để trống và trao đổi thêm với chúng tôi.",
+        "Lưu ý về hình ảnh mô phỏng: Guitar Preview chỉ nhằm minh họa tương đối hình dáng, màu sắc và các lựa chọn vật liệu. Hình ảnh có thể khác với màu sắc, vân gỗ, tỷ lệ chi tiết và ngoại hình thực tế của cây đàn sau khi chế tác. Một số tùy chọn cũng có thể cần điều chỉnh để phù hợp với thiết kế và điều kiện gia công thực tế. Cấu hình cuối cùng sẽ được PhanQuan Guitars kiểm tra và xác nhận trước khi tiến hành sản xuất.",
+      ],
       steps: {
         instrumentShape: {
           title: "Nhạc cụ & dáng đàn",
-          body: "Chọn loại nhạc cụ, rồi series và dáng thân. Scale length, số dây, radius fretboard và số fret đi theo những lựa chọn đó. Custom scale được phép trong khoảng đã nêu. Hoàn thành bước này sẽ mở phần còn lại của wizard và preview đàn.",
+          subtitle: "Instrument & Shape",
+          body: [
+            "Bắt đầu bằng cách chọn loại nhạc cụ bạn muốn chế tác: Electric Guitar, Bass, Classical Guitar hoặc Acoustic Guitar (tùy các lựa chọn đang được cung cấp).",
+            "Tiếp theo, chọn Series và dáng thân đàn (Body Shape) phù hợp với phong cách của bạn.",
+            "Ở bước này, bạn cũng có thể lựa chọn các thông số cơ bản như Scale Length, Number of Strings, Fretboard Radius và Number of Frets (nếu được cung cấp).",
+            "Một số thông số có thể phụ thuộc vào loại nhạc cụ, Series hoặc dáng đàn đã chọn. Nếu sử dụng Custom Scale, hãy nhập chiều dài hoặc khoảng chiều dài theo giới hạn được hiển thị.",
+          ],
         },
         bodyTop: {
           title: "Thân đàn & mặt đàn",
-          body: "Chọn gỗ thân và, khi series cho phép, số mảnh cùng gỗ phụ. Sau đó chọn gỗ mặt, hoặc No top nếu muốn gỗ thân hiện trên mặt đàn. Màu không chọn ở đây. Màu body, mặt, cần và necktop nằm ở Finish & chi tiết.",
+          subtitle: "Body & Top",
+          body: [
+            "Đây là bước lựa chọn vật liệu chính tạo nên ngoại hình và đặc tính của thân đàn.",
+            "Bạn có thể chọn Body Pieces (số mảnh gỗ ghép thân đàn, nếu có), Main Wood (loại gỗ chính dùng cho thân đàn), và Top Wood hoặc No Top nếu phù hợp.",
+            "Mỗi loại gỗ có màu sắc, vân gỗ và đặc điểm riêng. Một số lựa chọn có thể phụ thuộc vào Series hoặc thiết kế thân đàn.",
+            "Hình ảnh vân gỗ trong Preview chỉ mang tính minh họa. Mỗi tấm gỗ tự nhiên có vân và màu sắc riêng, vì vậy cây đàn hoàn thiện sẽ không thể giống hoàn toàn hình ảnh mẫu.",
+          ],
         },
         neckFingerboard: {
-          title: "Cần đàn & fingerboard",
-          body: "Chọn gỗ cần và cách dựng cần, gỗ fingerboard, profile cần và thông số fret. Số fret thường lấy từ loại nhạc cụ. Bố cục headless sẽ bỏ tuners truyền thống ở bước Electronics & hardware.",
+          title: "Cần đàn & mặt phím",
+          subtitle: "Neck & Fingerboard",
+          body: [
+            "Tùy chỉnh phần cần đàn và mặt phím theo cảm giác chơi và sở thích của bạn.",
+            "Các lựa chọn có thể bao gồm Neck Pieces, Neck Wood, Neck Construction, Neck Profile, Fingerboard Wood và Fret Specification.",
+            "Những lựa chọn này ảnh hưởng đến cảm giác cầm nắm, đặc tính cấu trúc và ngoại hình của cây đàn.",
+            "Không phải mọi tổ hợp vật liệu và thông số đều phù hợp với nhau. Một số lựa chọn sẽ được giới hạn theo cấu hình nhạc cụ và thiết kế đã chọn.",
+          ],
         },
         electronicsHardware: {
-          title: "Electronics & hardware",
-          body: "Chọn cấu hình và loại pickup, bridge, tuners khi áp dụng, finish hardware và controls. Nếu bạn tự cung cấp electronics và hardware, dùng lựa chọn đó. Các option catalog của xưởng ở bước này sẽ bị bỏ qua.",
+          title: "Điện tử & phần cứng",
+          subtitle: "Electronics & Hardware",
+          body: [
+            "Tại bước này, bạn lựa chọn các thành phần điện tử và phần cứng của cây đàn.",
+            "Tùy theo loại nhạc cụ và cấu hình được cung cấp, các lựa chọn có thể bao gồm pickup và cấu hình pickup, Control Layout, Bridge, Tuners, Hardware Finish và các linh kiện khác.",
+            "Mỗi loại nhạc cụ có yêu cầu cấu hình khác nhau. Ví dụ, thiết kế headless sẽ sử dụng hệ thống khóa dây và phần cứng chuyên dụng thay cho một số bộ phận truyền thống.",
+            "Nếu bạn chưa chắc chắn về pickup, bridge hoặc hardware phù hợp, hãy để lại yêu cầu để chúng tôi tư vấn.",
+          ],
         },
         finishDetails: {
-          title: "Finish & chi tiết",
-          body: "Chọn loại finish, rồi màu riêng cho body, mặt đàn, cần và necktop. Chỉ thêm inlay hoặc khắc nếu muốn trao đổi. Yêu cầu thêm là ghi chú tùy chọn cho xưởng, chưa phải thông số chốt.",
+          title: "Sơn & hoàn thiện",
+          subtitle: "Finish & Details",
+          body: [
+            "Đây là bước tạo nên diện mạo cuối cùng và dấu ấn riêng cho cây đàn.",
+            "Bạn có thể lựa chọn các tùy chọn được cung cấp như Finish Type, Finish Color, Natural, Transparent, Solid hoặc Metallic tùy theo cấu hình, binding và chi tiết trang trí, Inlays, Engraving và những tùy chọn trang trí khác.",
+            "Với các màu Transparent, vân gỗ tự nhiên vẫn có thể nhìn thấy xuyên qua lớp màu. Solid thường là lớp màu phủ đục, che phần lớn vân gỗ.",
+            "Màu sắc trên màn hình chỉ mang tính tham khảo. Màu hoàn thiện thực tế còn phụ thuộc vào loại gỗ, đặc điểm vân gỗ, quy trình sơn, ánh sáng và lớp phủ cuối cùng.",
+          ],
+        },
+        specialRequests: {
+          title: "Yêu cầu riêng",
+          subtitle: "Special Requests",
+          body: [
+            "Nếu bạn có ý tưởng hoặc mong muốn chưa được thể hiện trong các lựa chọn có sẵn, hãy ghi lại trong phần Special Requests.",
+            "Ví dụ: yêu cầu về màu sắc hoặc hiệu ứng hoàn thiện, thay đổi chi tiết thiết kế, cấu hình phần cứng hoặc điện tử, inlay, engraving hoặc chi tiết cá nhân hóa, và lưu ý về cảm giác chơi hoặc mục đích sử dụng.",
+            "Bạn cũng có thể để trống phần này nếu không có yêu cầu bổ sung.",
+          ],
         },
         reviewSubmit: {
-          title: "Xem lại & gửi",
-          body: "Kiểm tra tóm tắt, điền thông tin liên hệ, và xác nhận đây là enquiry. Gửi sẽ chuyển cấu hình tới xưởng. Đây không phải đơn hàng và không phải báo giá cuối. Xưởng phản hồi sau khi kiểm tra khả thi.",
+          title: "Kiểm tra & gửi cấu hình",
+          subtitle: "Review & Submit",
+          body: [
+            "Sau khi hoàn thành các lựa chọn, hãy xem lại toàn bộ cấu hình trong phần View Summary.",
+            "Kiểm tra lại loại nhạc cụ, dáng đàn, vật liệu, thông số kỹ thuật, pickup, hardware và các chi tiết hoàn thiện.",
+            "Khi đã sẵn sàng, gửi cấu hình cho PhanQuan Guitars để chúng tôi tiếp nhận và trao đổi thêm.",
+            "Việc gửi cấu hình không đồng nghĩa với việc cây đàn đã được chốt thiết kế hoặc bắt đầu sản xuất ngay lập tức. Chúng tôi sẽ xem xét tính tương thích của các lựa chọn, khả năng gia công, vật liệu, linh kiện và những yêu cầu riêng. Nếu có chi tiết cần điều chỉnh, chúng tôi sẽ trao đổi với bạn trước khi xác nhận cấu hình cuối cùng, chi phí và thời gian chế tác.",
+          ],
         },
       },
       notes: {
-        title: "Trước khi gửi",
-        body: "Lựa chọn được giữ trên trình duyệt này cho đến khi bạn gửi. Nếu tổ hợp không có trong danh sách, hãy liên hệ xưởng thay vì ép chọn. Preview 3D chỉ là tham khảo hình, không cam kết nhạc cụ hoàn thiện.",
+        title: "Một lưu ý quan trọng về Guitar Preview",
+        body: [
+          "Hình ảnh Guitar Preview được tạo ra để giúp bạn hình dung tổng thể cây đàn dựa trên những lựa chọn trong Custom Build Wizard.",
+          "Đây là hình ảnh mô phỏng, không phải bản vẽ kỹ thuật hoặc hình ảnh render chính xác của sản phẩm hoàn thiện.",
+          "Một số khác biệt có thể xuất hiện ở màu sắc và vân gỗ tự nhiên; độ bóng, độ trong và hiệu ứng ánh kim của lớp sơn; tỷ lệ hoặc vị trí một số chi tiết; hình dáng thực tế của linh kiện và phần cứng; và những chi tiết cần điều chỉnh theo yêu cầu kỹ thuật khi chế tác.",
+          "PhanQuan Guitars sẽ xác nhận thiết kế và cấu hình thực tế với bạn trước khi bắt đầu chế tác.",
+        ],
       },
       cta: {
-        title: "Sẵn sàng bắt đầu?",
-        body: "Mở wizard Custom Build và đi lần lượt các nhóm. Bạn có thể mở lại hướng dẫn này từ preview bất cứ lúc nào.",
+        title: "Cảm ơn bạn đã lựa chọn PhanQuan Guitars",
+        body: "Hãy bắt đầu Custom Build khi bạn sẵn sàng. Chúng tôi sẽ xác nhận thiết kế và cấu hình thực tế với bạn trước khi chế tác.",
         button: "Bắt đầu custom build",
       },
     },
@@ -5199,7 +5303,7 @@ export const translations = {
         description: "Từ gỗ được chọn đến nhạc cụ hoàn thiện, mỗi công đoạn đều được làm bằng tay.",
       },
       howToBuild: {
-        title: "How to Build",
+        title: "Hướng dẫn tạo cây đàn của bạn",
         description: "Cách dùng wizard Custom Build để gửi cấu hình tới xưởng.",
       },
       about: {

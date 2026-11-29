@@ -8,7 +8,8 @@ export const HOW_TO_BUILD_STEPS = [
   { id: "neckFingerboard", number: "03" },
   { id: "electronicsHardware", number: "04" },
   { id: "finishDetails", number: "05" },
-  { id: "reviewSubmit", number: "06" },
+  { id: "specialRequests", number: "06" },
+  { id: "reviewSubmit", number: "07" },
 ];
 export const SERVICES_EXPERTISE_SECTION_ID = "services-expertise";
 export const CONTACT_HERO_SECTION_ID = "contact-hero";
@@ -167,6 +168,7 @@ export function defaultLocaleContent(pageKey, language) {
           ...emptySection("process-step"),
           id: `how-to-build-${step.id}`,
           title: copyValue(tFor, language, `howToBuild.steps.${step.id}.title`),
+          subtitle: copyValue(tFor, language, `howToBuild.steps.${step.id}.subtitle`),
           body: copyValue(tFor, language, `howToBuild.steps.${step.id}.body`),
           number: step.number,
           layout: "image-left",

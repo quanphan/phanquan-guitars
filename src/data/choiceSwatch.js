@@ -8,8 +8,19 @@ const CHECKER = {
   backgroundSize: "8px 8px",
 };
 
+const TRANSPARENT_RE = /\b(transparent|see through|trong suot|clear)\b/;
+
+/** Mid-light stains so they multiply over wood without crushing grain. */
+const TRANSPARENT_STAINS = [
+  { re: /\b(copper|dong)\b/, color: "#c47a48" },
+  { re: /\b(gold|vang)\b/, color: "#d4b46a" },
+  { re: /\b(blue|xanh duong)\b/, color: "#5a7aa8" },
+  { re: /\b(red|do)\b/, color: "#b45a52" },
+  { re: /\b(green|xanh la)\b/, color: "#6a8a5a" },
+  { re: /\b(amber)\b/, color: "#d4a05a" },
+];
+
 const RULES = [
-  { re: /\b(transparent|see through|trong suot|clear)\b/, css: CHECKER },
   {
     re: /\b(metallic|kim loai|metal flake)\b/,
     color: "#c5c9ce",
@@ -76,11 +87,54 @@ function optionHaystack(option) {
   );
 }
 
+function transparentStainFromText(text) {
+  if (!TRANSPARENT_RE.test(text)) return "";
+  for (const rule of TRANSPARENT_STAINS) {
+    if (rule.re.test(text)) return rule.color;
+  }
+  return "";
+}
+
+function transparentSwatchCss(stain) {
+  if (!stain) return { ...CHECKER };
+  return {
+    backgroundColor: stain,
+    backgroundImage: `linear-gradient(${stain}4d, ${stain}4d), linear-gradient(115deg,#c4a06a 0%,#ead8b0 48%,#8b5a2b 100%)`,
+  };
+}
+
+/** Multiply tints closer to white so wood grain stays readable. */
+export const WOOD_STAIN_LIFT = 0.74;
+
+export function mixHexTowardWhite(hex, amount = WOOD_STAIN_LIFT) {
+  const text = typeof hex === "string" ? hex.trim() : "";
+  if (!HEX.test(text)) return "";
+  const raw = text.length === 4
+    ? `#${text[1]}${text[1]}${text[2]}${text[2]}${text[3]}${text[3]}`
+    : text;
+  const n = parseInt(raw.slice(1), 16);
+  const t = Math.min(1, Math.max(0, Number(amount) || 0));
+  const mix = (channel) => Math.round(channel + (255 - channel) * t);
+  const r = mix((n >> 16) & 255);
+  const g = mix((n >> 8) & 255);
+  const b = mix(n & 255);
+  return `#${[r, g, b].map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+}
+
+export function choiceWoodStainMultiply(hex) {
+  return mixHexTowardWhite(hex, WOOD_STAIN_LIFT);
+}
+
+export function choiceFinishIsTransparent(option) {
+  return TRANSPARENT_RE.test(optionHaystack(option));
+}
+
 export function choiceSwatchCss(option) {
   const fromCatalog = catalogPaint(option?.swatch);
   if (fromCatalog) return fromCatalog;
   const text = optionHaystack(option);
   if (!text) return null;
+  if (TRANSPARENT_RE.test(text)) return transparentSwatchCss(transparentStainFromText(text));
   for (const rule of RULES) {
     if (!rule.re.test(text)) continue;
     if (rule.css) return rule.css;
@@ -99,7 +153,7 @@ export function choiceFinishTint(option) {
   const fromCatalog = trimmedHex(option?.swatch) || trimmedHex(asObject(option?.attributes).swatch);
   if (fromCatalog) return fromCatalog;
   const text = optionHaystack(option);
-  if (/\b(transparent|see through|trong suot|clear)\b/.test(text)) return "";
+  if (TRANSPARENT_RE.test(text)) return transparentStainFromText(text);
   const fromCss = trimmedHex(choiceSwatchColor(option));
   if (fromCss) return fromCss;
   if (!text) return "";
@@ -112,7 +166,13 @@ export function choiceFinishTint(option) {
 
 export function choiceFinishKeepsWoodGrain(option) {
   const text = optionHaystack(option);
-  return Boolean(text) && /\b(natural wood|natural|go tu nhien|transparent|see through|trong suot|clear)\b/.test(text);
+  if (!text) return false;
+  if (TRANSPARENT_RE.test(text)) return true;
+  return /\b(natural wood|natural|go tu nhien)\b/.test(text);
+}
+
+export function choiceFinishMetallic(option) {
+  return /\b(metallic|kim loai|metal flake)\b/.test(optionHaystack(option));
 }
 
 function asObject(value) {

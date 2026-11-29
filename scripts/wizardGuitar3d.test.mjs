@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { choiceWoodStainMultiply } from "../src/data/choiceSwatch.js";
 import {
   assignMeshesToSlots,
   frameGuitarCamera,
@@ -134,6 +135,30 @@ test("named finish colours tint even without a hex swatch; top wood stays indepe
   assert.notEqual(materials.body.tint, materials.finish.color);
 });
 
+test("transparent finish stains keep wood albedo and multiply a colour", () => {
+  const stained = resolveGuitar3dMaterials({
+    bodyWood: { id: "alder", image: "/uploads/alder-photo.jpg" },
+    topWood: { id: "maple", image: "/uploads/maple-photo.jpg" },
+    bodyFinishColor: { name: "Transparent Copper" },
+    topFinishColor: { name: "Transparent Metallic Blue" },
+  });
+  assert.equal(stained.body.replaceAlbedo, false);
+  assert.equal(stained.body.maps.map, "/uploads/alder-photo.jpg");
+  assert.equal(stained.body.tint, choiceWoodStainMultiply("#c47a48"));
+  assert.equal(stained.top.replaceAlbedo, false);
+  assert.equal(stained.top.maps.map, "/uploads/maple-photo.jpg");
+  assert.equal(stained.top.tint, choiceWoodStainMultiply("#5a7aa8"));
+  assert.equal(stained.top.metalness, 0.08);
+
+  const clear = resolveGuitar3dMaterials({
+    bodyWood: { id: "alder", image: "/uploads/alder-photo.jpg" },
+    bodyFinishColor: { name: "Transparent" },
+  });
+  assert.equal(clear.body.replaceAlbedo, false);
+  assert.equal(clear.body.maps.map, "/uploads/alder-photo.jpg");
+  assert.equal(clear.body.tint, "#ffffff");
+});
+
 test("catalog wood photos drive body top neck and necktop meshes", () => {
   assert.equal(woodToneFromOption({ id: "alder" }), "#c4a06a");
   assert.equal(woodToneFromOption({ name: "Trắc Việt" }), "#3a2216");
@@ -149,6 +174,9 @@ test("catalog wood photos drive body top neck and necktop meshes", () => {
   assert.equal(materials.top.maps.map, "/uploads/maple-photo.jpg");
   assert.equal(materials.neck.maps.map, "/uploads/neck-maple.jpg");
   assert.equal(materials.fretboard.maps.map, "/uploads/ebony.jpg");
+  assert.deepEqual(materials.body.uvRepeat, [1, 1]);
+  assert.equal(materials.body.wrap, "clamp");
+  assert.equal(materials.top.wrap, "clamp");
   assert.equal(materials.body.tint, "#ffffff");
   assert.equal(materials.hardware.applied, false);
 });
@@ -166,6 +194,7 @@ test("registered unique wood maps apply only to the matching option", () => {
   );
   assert.equal(materials.body.applied, true);
   assert.equal(materials.body.maps.map, "/textures/wood/alder/albedo.jpg");
+  assert.equal(materials.body.wrap, "repeat");
   assert.equal(materials.top.maps, undefined);
   assert.equal(materials.top.reason, "wood-tone");
   assert.equal(materials.finish.sheen, "gloss");

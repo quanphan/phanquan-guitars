@@ -1,4 +1,11 @@
-import { choiceFinishKeepsWoodGrain, choiceFinishTint, foldChoiceText } from "./choiceSwatch.js";
+import {
+  choiceFinishIsTransparent,
+  choiceFinishKeepsWoodGrain,
+  choiceFinishMetallic,
+  choiceFinishTint,
+  choiceWoodStainMultiply,
+  foldChoiceText,
+} from "./choiceSwatch.js";
 import { selectionAliases } from "./wizardSelection.js";
 import { choiceImageSrc } from "./wizardCatalog.js";
 
@@ -312,19 +319,27 @@ function catalogWoodImage(option) {
 function woodMapsForOption(option, registered) {
   const fromPbr = collectMaps(registered) || collectMaps(option);
   if (fromPbr) {
-    return { maps: fromPbr, uvRepeat: registered?.uvRepeat || [1, 1], source: registered ? "registry" : "option-attributes" };
+    return {
+      maps: fromPbr,
+      uvRepeat: registered?.uvRepeat || [1, 1],
+      wrap: "repeat",
+      source: registered ? "registry" : "option-attributes",
+    };
   }
   const image = catalogWoodImage(option);
   if (image) {
-    return { maps: { map: image }, uvRepeat: registered?.uvRepeat || [2, 2], source: "catalog-image" };
+    return { maps: { map: image }, uvRepeat: [1, 1], wrap: "clamp", source: "catalog-image" };
   }
-  return { maps: null, uvRepeat: [1, 1], source: "" };
+  return { maps: null, uvRepeat: [1, 1], wrap: "clamp", source: "" };
 }
 
 function woodIntent(option, woods, slot, colorOption) {
   const finishTint = finishColorHex(colorOption);
-  const replaceAlbedo = Boolean(finishTint) && !choiceFinishKeepsWoodGrain(colorOption);
+  const keepGrain = choiceFinishKeepsWoodGrain(colorOption);
+  const transparent = choiceFinishIsTransparent(colorOption);
+  const replaceAlbedo = Boolean(finishTint) && !keepGrain;
   const woodTint = woodToneFromOption(option);
+  const metalness = transparent && choiceFinishMetallic(colorOption) ? 0.08 : null;
   if (!option || optionLooksLikeNone(option)) {
     const tint = replaceAlbedo ? finishTint : finishTint;
     return {
@@ -333,11 +348,16 @@ function woodIntent(option, woods, slot, colorOption) {
       reason: tint ? "part-finish-color" : "none-or-empty",
       tint: tint || "",
       replaceAlbedo,
+      metalness,
     };
   }
   const registered = findByKeys(woods, option);
   const mapped = woodMapsForOption(option, registered);
-  const tint = replaceAlbedo ? finishTint : (mapped.maps ? "#ffffff" : woodTint || finishTint);
+  const tint = replaceAlbedo
+    ? finishTint
+    : mapped.maps
+      ? (transparent && finishTint ? choiceWoodStainMultiply(finishTint) || "#ffffff" : "#ffffff")
+      : woodTint || finishTint;
   if (!mapped.maps) {
     return {
       slot,
@@ -346,6 +366,7 @@ function woodIntent(option, woods, slot, colorOption) {
       optionId: option.id || option.code || "",
       tint: tint || "",
       replaceAlbedo: replaceAlbedo || Boolean(woodTint),
+      metalness,
     };
   }
   return {
@@ -355,8 +376,10 @@ function woodIntent(option, woods, slot, colorOption) {
     optionId: option.id || option.code || "",
     maps: mapped.maps,
     uvRepeat: mapped.uvRepeat,
+    wrap: mapped.wrap || "clamp",
     tint: tint || "#ffffff",
     replaceAlbedo,
+    metalness,
   };
 }
 
