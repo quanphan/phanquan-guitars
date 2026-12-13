@@ -4,6 +4,21 @@ export function safeServiceHtml(value) {
   return String(value || "").replace(SCRIPT, "").trim();
 }
 
+export function serviceHtmlPreviewText(html) {
+  return safeServiceHtml(html)
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<\/(p|div|li|h[1-6]|tr)>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export const FALLBACK_SERVICE_CATEGORIES = [
   { slug: "guitar-repair", key: "repair", linkMode: "details" },
   { slug: "tools-equipment", key: "tools", linkMode: "details" },
@@ -149,6 +164,23 @@ export function optionGroupLabel(group, language) {
 
 export function optionValueLabel(value, language) {
   return serviceLocale(value, language).label || value?.label || "";
+}
+
+export const SERVICE_ITEM_IMAGE_MAX = 5;
+
+export function serviceItemImagePaths(item) {
+  const listed = Array.isArray(item?.imagePaths) ? item.imagePaths : [];
+  const fallback = item?.imagePath ? [item.imagePath] : [];
+  const seen = new Set();
+  const paths = [];
+  for (const value of [...listed, ...fallback]) {
+    const path = typeof value === "string" ? value.trim() : "";
+    if (!path || seen.has(path)) continue;
+    seen.add(path);
+    paths.push(path);
+    if (paths.length >= SERVICE_ITEM_IMAGE_MAX) break;
+  }
+  return paths;
 }
 
 export function serviceCardImageFit(width, height) {

@@ -8,7 +8,7 @@ import Button from "../../components/Button.jsx";
 import FitImage from "../../components/FitImage.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
 import { mediaUrl } from "../../config/api.js";
-import { serviceLocale } from "../../data/services.js";
+import { serviceItemImagePaths, serviceLocale } from "../../data/services.js";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import {
   deleteAdminServiceCategory,
@@ -256,12 +256,13 @@ export default function AdminServices() {
                   {items.map((item) => {
                     const title = serviceLocale(item, language).title || item.title;
                     const hidden = item.isActive === false;
+                    const thumb = serviceItemImagePaths(item)[0];
                     return (
                       <tr key={item.id} className="border-t border-white/8">
                         <td className="px-4 py-2.5 align-middle">
-                          {item.imagePath ? (
+                          {thumb ? (
                             <FitImage
-                              src={mediaUrl(item.imagePath)}
+                              src={mediaUrl(thumb)}
                               alt=""
                               fit="cover"
                               frameClassName="h-10 w-10 shrink-0"

@@ -7,6 +7,9 @@ import {
   optionGroupsFromItem,
   resolveServiceItemPrice,
   serviceCardImageFit,
+  SERVICE_ITEM_IMAGE_MAX,
+  serviceHtmlPreviewText,
+  serviceItemImagePaths,
 } from "../src/data/services.js";
 import { tFor } from "../src/i18n/translations.js";
 import { safeServiceHtml } from "../src/data/services.js";
@@ -110,4 +113,25 @@ test("copying a service item remaps option ids and keeps combination prices", ()
   assert.equal(tFor("vi", "admin.services.fields.title"), "Tiêu đề");
   assert.equal(tFor("en", "admin.services.visible"), "Visible");
   assert.equal(tFor("vi", "admin.services.hidden"), "Ẩn");
+});
+
+test("service items keep at most five unique images and fall back to imagePath", () => {
+  assert.equal(SERVICE_ITEM_IMAGE_MAX, 5);
+  assert.deepEqual(
+    serviceItemImagePaths({ imagePath: "/uploads/a.jpg", imagePaths: [" /uploads/b.jpg ", "/uploads/b.jpg", "/uploads/a.jpg"] }),
+    ["/uploads/b.jpg", "/uploads/a.jpg"],
+  );
+  assert.deepEqual(serviceItemImagePaths({ imagePath: "/uploads/only.jpg" }), ["/uploads/only.jpg"]);
+  assert.deepEqual(
+    serviceItemImagePaths({
+      imagePaths: ["/uploads/1.jpg", "/uploads/2.jpg", "/uploads/3.jpg", "/uploads/4.jpg", "/uploads/5.jpg", "/uploads/6.jpg"],
+    }),
+    ["/uploads/1.jpg", "/uploads/2.jpg", "/uploads/3.jpg", "/uploads/4.jpg", "/uploads/5.jpg"],
+  );
+  assert.equal(tFor("en", "services.detail.readMore"), "Read full description");
+  assert.equal(tFor("vi", "services.detail.readMore"), "Xem mô tả đầy đủ");
+  assert.equal(
+    serviceHtmlPreviewText("<ul><li>Neck Straightening</li><li>Fret Installation</li></ul>"),
+    "Neck Straightening Fret Installation",
+  );
 });

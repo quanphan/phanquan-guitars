@@ -4,12 +4,12 @@ import { useAuth } from "../../auth/AuthContext.jsx";
 import { errorText } from "../../auth/errorText.js";
 import { fieldErrorsFromPayload } from "../../auth/registerPayload.js";
 import HtmlEditor from "../../components/admin/HtmlEditor.jsx";
-import ImageUploadField from "../../components/admin/ImageUploadField.jsx";
+import ProductImagesField from "../../components/admin/ProductImagesField.jsx";
 import ServiceOptionGroupsEditor from "../../components/admin/ServiceOptionGroupsEditor.jsx";
 import Field, { fieldClass } from "../../components/auth/Field.jsx";
 import Button from "../../components/Button.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
-import { optionGroupsFromItem, optionGroupsToPayload, serviceLocale } from "../../data/services.js";
+import { optionGroupsFromItem, optionGroupsToPayload, serviceItemImagePaths, serviceLocale } from "../../data/services.js";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { uploadAdminImage } from "../../services/adminCatalogService.js";
 import {
@@ -25,7 +25,7 @@ const emptyForm = {
   viTitle: "",
   enHtml: "",
   viHtml: "",
-  imagePath: "",
+  imagePaths: [],
   price: "",
   currency: "USD",
   isActive: true,
@@ -45,7 +45,7 @@ function formFromItem(item, { remapIds = false } = {}) {
     viTitle: item.translations?.vi?.title || "",
     enHtml: item.translations?.en?.html || "",
     viHtml: item.translations?.vi?.html || "",
-    imagePath: item.imagePath || "",
+    imagePaths: serviceItemImagePaths(item),
     price: item.price == null ? "" : String(item.price),
     currency: item.currency || "USD",
     isActive: item.isActive !== false,
@@ -111,9 +111,11 @@ export default function ServiceItemEditor() {
     setError(null);
     setFieldErrors({});
     const options = optionGroupsToPayload(form.optionGroups, form.variantPrices);
+    const imagePaths = serviceItemImagePaths({ imagePaths: form.imagePaths });
     const body = {
       categoryId: form.categoryId,
-      imagePath: form.imagePath || null,
+      imagePaths,
+      imagePath: imagePaths[0] || null,
       price: form.price === "" ? null : Number(form.price),
       currency: form.currency || null,
       isActive: form.isActive,
@@ -172,11 +174,9 @@ export default function ServiceItemEditor() {
           <input type="checkbox" checked={form.isActive} onChange={(event) => setField("isActive", event.target.checked)} disabled={!canWrite} />
           {t("admin.services.visible")}
         </label>
-        <ImageUploadField
-          label={t("admin.services.fields.image")}
-          storedPath={form.imagePath}
-          onUploaded={(path) => setField("imagePath", path)}
-          onClear={() => setField("imagePath", "")}
+        <ProductImagesField
+          images={form.imagePaths}
+          onChange={({ images }) => setField("imagePaths", images)}
           upload={(file) => uploadAdminImage(authorizedFormRequest, { file, scope: "services" })}
           disabled={!canWrite}
           canUpload={hasPermission("uploads.write")}

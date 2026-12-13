@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import ProductPrice from "../ProductPrice.jsx";
-import ServiceHtml from "./ServiceHtml.jsx";
+import ServiceDescriptionModal from "./ServiceDescriptionModal.jsx";
 import { mediaUrl } from "../../config/api.js";
 import { ImageSkeleton } from "../ContentImage.jsx";
 import CatalogCardCoverImage, { CATALOG_CARD_COVER_FRAME } from "../cards/CatalogCardCoverImage.jsx";
@@ -11,6 +12,8 @@ import {
   optionGroupLabel,
   optionValueLabel,
   resolveServiceItemPrice,
+  serviceHtmlPreviewText,
+  serviceItemImagePaths,
   serviceLocale,
 } from "../../data/services.js";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
@@ -18,12 +21,57 @@ import { fieldClass } from "../auth/Field.jsx";
 import Reveal from "../Reveal.jsx";
 import { isCartCategory } from "../../services/serviceCart.js";
 
-function ServiceItemMedia({ src, alt }) {
-  if (!src) {
+function ServiceItemMedia({ paths, alt }) {
+  const { t } = useLanguage();
+  const [index, setIndex] = useState(0);
+  const total = paths.length;
+  const current = paths[index] || paths[0] || "";
+
+  if (!current) {
     return <ImageSkeleton className={CATALOG_CARD_COVER_FRAME} />;
   }
 
-  return <CatalogCardCoverImage src={src} alt={alt} />;
+  function go(step) {
+    setIndex((value) => (value + step + total) % total);
+  }
+
+  return (
+    <div className="relative">
+      <CatalogCardCoverImage src={mediaUrl(current)} alt={alt} />
+      {total > 1 ? (
+        <>
+          <button
+            type="button"
+            className="absolute left-2 top-1/2 z-10 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center border border-gold/60 bg-charcoal/70 text-gold transition-colors hover:bg-gold/10"
+            aria-label={t("services.detail.prevImage")}
+            onClick={() => go(-1)}
+          >
+            <ChevronLeft className="size-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="absolute right-2 top-1/2 z-10 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center border border-gold/60 bg-charcoal/70 text-gold transition-colors hover:bg-gold/10"
+            aria-label={t("services.detail.nextImage")}
+            onClick={() => go(1)}
+          >
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </button>
+          <div className="absolute inset-x-0 bottom-2 z-10 flex justify-center gap-1.5">
+            {paths.map((path, pathIndex) => (
+              <button
+                key={path}
+                type="button"
+                aria-label={`${pathIndex + 1} / ${total}`}
+                aria-current={pathIndex === index}
+                className={`h-1.5 w-1.5 rounded-full ${pathIndex === index ? "bg-gold" : "bg-ivory/40"}`}
+                onClick={() => setIndex(pathIndex)}
+              />
+            ))}
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
 }
 
 export default function ServiceItemCard({ item, categorySlug }) {
@@ -34,14 +82,33 @@ export default function ServiceItemCard({ item, categorySlug }) {
   const [selected, setSelected] = useState(() => groups.map((group) => group.values?.[0]?.id || ""));
   const [feedback, setFeedback] = useState("");
   const [saving, setSaving] = useState(false);
+  const [openDescription, setOpenDescription] = useState(false);
+  const [overflows, setOverflows] = useState(false);
+  const descriptionRef = useRef(null);
   const cartEnabled = isCartCategory(categorySlug);
   const { addItem } = useCart();
-  const imageSrc = item.imagePath ? mediaUrl(item.imagePath) : "";
+  const imagePaths = serviceItemImagePaths(item);
 
   const price = useMemo(
     () => resolveServiceItemPrice(item, selected),
     [item, selected],
   );
+
+  useLayoutEffect(() => {
+    const node = descriptionRef.current;
+    if (!node) {
+      setOverflows(false);
+      return undefined;
+    }
+    function measure() {
+      setOverflows(node.scrollHeight > node.clientHeight + 1);
+    }
+    measure();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [copy.html, language]);
 
   async function onAdd() {
     if (!cartEnabled || saving) return;
@@ -59,16 +126,28 @@ export default function ServiceItemCard({ item, categorySlug }) {
   return (
     <Reveal className="group h-full [@media(hover:hover)_and_(pointer:fine)]:hover:z-20">
       <CatalogCardShell>
-        <ServiceItemMedia src={imageSrc} alt={heading} />
+        <ServiceItemMedia paths={imagePaths} alt={heading} />
         <div className={`${catalogCard.copy} flex-1 pb-5`}>
-          <h2 className="font-display text-2xl leading-tight tracking-wide text-ivory sm:text-3xl">{heading}</h2>
-          <div className="mt-1.5 line-clamp-2 overflow-hidden text-sm leading-snug text-muted">
-            {copy.html ? (
-              <ServiceHtml html={copy.html} className="leading-snug [&_h3]:mt-0 [&_p]:my-0 [&_p+p]:mt-1 [&_li]:my-0" />
-            ) : (
-              "\u00a0"
-            )}
-          </div>
+          <h2 className="line-clamp-2 min-h-[2.5em] font-display text-2xl leading-tight tracking-wide text-ivory sm:min-h-[2.4em] sm:text-3xl">
+            {heading}
+          </h2>
+          <p
+            ref={descriptionRef}
+            className="mt-1.5 line-clamp-2 min-h-[2.75em] overflow-hidden text-sm leading-snug text-muted"
+          >
+            {serviceHtmlPreviewText(copy.html) || "\u00a0"}
+          </p>
+          {overflows && copy.html ? (
+            <button
+              type="button"
+              onClick={() => setOpenDescription(true)}
+              className="mt-1 text-left text-[11px] uppercase tracking-[0.18em] text-gold transition-colors hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
+            >
+              {t("services.detail.readMore")}
+            </button>
+          ) : (
+            <span className="mt-1 block min-h-[1.15rem]" aria-hidden="true" />
+          )}
           <div className="mt-3 flex min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-2">
             {price == null ? (
               <p className="min-w-0 text-lg text-gold">{t("cart.priceOnRequest")}</p>
@@ -151,6 +230,13 @@ export default function ServiceItemCard({ item, categorySlug }) {
           ) : null}
         </div>
       </CatalogCardShell>
+      {openDescription ? (
+        <ServiceDescriptionModal
+          title={heading}
+          html={copy.html}
+          onClose={() => setOpenDescription(false)}
+        />
+      ) : null}
     </Reveal>
   );
 }
