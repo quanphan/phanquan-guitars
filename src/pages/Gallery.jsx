@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import ConfirmDialog from "../components/admin/ConfirmDialog.jsx";
 import GalleryCategoryManager from "../components/gallery/GalleryCategoryManager.jsx";
-import GalleryEditor, { formFromPost, payloadFromForm, todayDateInput } from "../components/gallery/GalleryEditor.jsx";
+import GalleryEditor, { formFromPost, galleryFormHasTitle, payloadFromForm, todayDateInput } from "../components/gallery/GalleryEditor.jsx";
 import GalleryItem from "../components/gallery/GalleryItem.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import CatalogGridRowDividers from "../components/cards/CatalogGridRowDividers.jsx";
@@ -220,6 +220,10 @@ export default function Gallery() {
   }
 
   async function onSave() {
+    if (!galleryFormHasTitle(form)) {
+      setSaveError("TITLE_REQUIRED");
+      return;
+    }
     const mediaError = validateGalleryMedia(form.media);
     if (mediaError) {
       setSaveError(mediaError);
@@ -230,7 +234,7 @@ export default function Gallery() {
     const result = await saveGalleryPost(authorizedRequest, payloadFromForm(form), editingId);
     setSaving(false);
     if (!result.ok) {
-      setSaveError(pendingUpload ? "SAVE_AFTER_UPLOAD" : result.code);
+      setSaveError(result.code);
       return;
     }
     setPendingUpload(false);

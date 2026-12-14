@@ -41,7 +41,7 @@ async function send(path, { method, headers, body, timeoutMs = REQUEST_TIMEOUT_M
   }
 }
 
-export async function requestJson(path, { method = "GET", body, token, headers: extraHeaders } = {}) {
+export async function requestJson(path, { method = "GET", body, token, headers: extraHeaders, timeoutMs } = {}) {
   const headers = { Accept: "application/json", ...(extraHeaders || {}) };
   if (body !== undefined) {
     headers["Content-Type"] = "application/json";
@@ -53,6 +53,7 @@ export async function requestJson(path, { method = "GET", body, token, headers: 
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
+    timeoutMs,
   });
 }
 

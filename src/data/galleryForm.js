@@ -69,6 +69,14 @@ function formLocale(form, viKey, enKey, legacyKey) {
   };
 }
 
+export function galleryFormHasTitle(form) {
+  return Boolean(
+    String(form?.titleVi || "").trim() ||
+      String(form?.titleEn || "").trim() ||
+      String(form?.title || "").trim(),
+  );
+}
+
 export function payloadFromForm(form) {
   const title = formLocale(form, "titleVi", "titleEn", "title");
   const excerpt = formLocale(form, "excerptVi", "excerptEn", "excerpt");

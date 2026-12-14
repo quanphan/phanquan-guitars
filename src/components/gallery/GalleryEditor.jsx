@@ -9,14 +9,14 @@ import {
   galleryImages,
   galleryVideos,
 } from "../../data/gallery.js";
-import { formFromPost, payloadFromForm, todayDateInput } from "../../data/galleryForm.js";
+import { formFromPost, galleryFormHasTitle, payloadFromForm, todayDateInput } from "../../data/galleryForm.js";
 import { hydrateGalleryMedia, newGalleryMediaId, parseGalleryVideoUrl } from "../../data/galleryVideo.js";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { errorText } from "../../auth/errorText.js";
 import GalleryMediaPlayer from "./GalleryMediaPlayer.jsx";
 import GalleryMediaThumb from "./GalleryMediaThumb.jsx";
 
-export { formFromPost, payloadFromForm, todayDateInput };
+export { formFromPost, galleryFormHasTitle, payloadFromForm, todayDateInput };
 
 export default function GalleryEditor({
   form,
@@ -152,6 +152,7 @@ export default function GalleryEditor({
               onChange={(value) => update("titleVi", value)}
               required
               disabled={saving}
+              error={error === "TITLE_REQUIRED" ? errorText(t, "gallery", error) : undefined}
             />
             <Field
               id="gallery-excerpt-vi"
@@ -507,7 +508,7 @@ export default function GalleryEditor({
 
           {error ? (
             <p className="text-sm text-gold" role="alert">
-              {error === "SAVE_AFTER_UPLOAD" ? t("gallery.form.saveWarning") : errorText(t, "gallery", error)}
+              {errorText(t, "gallery", error)}
             </p>
           ) : null}
 

@@ -26,7 +26,7 @@ import {
 import { tFor } from "../src/i18n/translations.js";
 import { facebookVideoHref } from "../src/services/facebookPlayerPool.js";
 import { requestFacebookAudiblePlayback } from "../src/services/facebookSdk.js";
-import { formFromPost, payloadFromForm } from "../src/data/galleryForm.js";
+import { formFromPost, galleryFormHasTitle, payloadFromForm } from "../src/data/galleryForm.js";
 import {
   galleryDirectVideoPath,
   galleryPosterUrl,
@@ -232,6 +232,10 @@ test("home gallery posts stay on the gallery collection and default off the home
   assert.equal(emptyGalleryForm().category, "process");
   assert.equal(emptyGalleryForm().titleVi, "");
   assert.equal(emptyGalleryForm().titleEn, "");
+  assert.equal(galleryFormHasTitle(emptyGalleryForm()), false);
+  assert.equal(galleryFormHasTitle({ ...emptyGalleryForm(), titleVi: "  " }), false);
+  assert.equal(galleryFormHasTitle({ ...emptyGalleryForm(), titleVi: "Bài mới" }), true);
+  assert.equal(tFor("vi", "gallery.errors.TITLE_REQUIRED"), "Nhập tiêu đề trước khi lưu bài.");
   const bilingual = {
     id: "bi",
     title: "Tiêu đề cũ",

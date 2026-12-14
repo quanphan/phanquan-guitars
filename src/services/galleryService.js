@@ -60,15 +60,31 @@ export async function listAdminGallery(request, { category, status, page = 1, li
   return { ok: true, code: null, items: result.payload.data, meta: result.payload.meta ?? null };
 }
 
+const SAVE_TIMEOUT_MS = 45000;
+const SAVE_DETAIL_CODES = [
+  "TOO_MANY_IMAGES",
+  "TOO_MANY_VIDEOS",
+  "INVALID_VIDEO_URL",
+  "UNSUPPORTED_VIDEO_URL",
+  "VIDEO_URL_REQUIRED",
+  "PROVIDER_MISMATCH",
+  "REQUIRED",
+  "UNKNOWN_CATEGORY",
+  "INVALID",
+];
+
 export async function saveGalleryPost(request, payload, id) {
   const path = id ? `/api/admin/gallery/${encodeURIComponent(id)}` : "/api/admin/gallery";
-  const result = await request(path, { method: id ? "PATCH" : "POST", body: payload });
+  const result = await request(path, { method: id ? "PATCH" : "POST", body: payload, timeoutMs: SAVE_TIMEOUT_MS });
   if (!result.ok || result.payload?.success !== true || !result.payload.data) {
+    const failed = { ...failure(result), post: null };
+    if (failed.code === "VALIDATION_ERROR") failed.code = "VALIDATION";
     const detail = result.payload?.error?.details?.[0]?.code;
-    const mapped = ["TOO_MANY_IMAGES", "TOO_MANY_VIDEOS", "INVALID_VIDEO_URL", "UNSUPPORTED_VIDEO_URL", "VIDEO_URL_REQUIRED", "PROVIDER_MISMATCH"].includes(detail)
-      ? { ...failure(result), code: detail, post: null }
-      : { ...failure(result), post: null };
-    return mapped;
+    if (detail === "REQUIRED" && result.payload?.error?.details?.[0]?.field === "title") {
+      return { ...failed, code: "TITLE_REQUIRED" };
+    }
+    if (SAVE_DETAIL_CODES.includes(detail)) return { ...failed, code: detail };
+    return failed;
   }
   return { ok: true, code: null, post: result.payload.data };
 }
