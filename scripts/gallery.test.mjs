@@ -27,6 +27,7 @@ import { tFor } from "../src/i18n/translations.js";
 import { facebookVideoHref } from "../src/services/facebookPlayerPool.js";
 import { requestFacebookAudiblePlayback } from "../src/services/facebookSdk.js";
 import { formFromPost, galleryFormHasTitle, payloadFromForm } from "../src/data/galleryForm.js";
+import { journalContentHtml, journalContentPlain } from "../src/data/journalContent.js";
 import {
   galleryDirectVideoPath,
   galleryPosterUrl,
@@ -553,4 +554,21 @@ test("Facebook gallery videos use a custom poster and keep it through edit paylo
     facebookVideoHref("https://www.facebook.com/reel/1649522569474963"),
     "https://www.facebook.com/reel/1649522569474963",
   );
+});
+
+test("journal detail content renders markdown and HTML instead of raw markup", () => {
+  const markdown = "# Tiêu đề\n\nĐoạn **đậm**.\nDòng hai.\n\n## Mục\n- một\n- hai";
+  const html = journalContentHtml(markdown);
+  assert.match(html, /<h1>Tiêu đề<\/h1>/);
+  assert.match(html, /<strong>đậm<\/strong>/);
+  assert.match(html, /<br \/>/);
+  assert.match(html, /<h2>Mục<\/h2>/);
+  assert.match(html, /<ul><li>một<\/li><li>hai<\/li><\/ul>/);
+  assert.equal(journalContentPlain(markdown).includes("**"), false);
+  assert.equal(journalContentPlain(markdown).includes("#"), false);
+
+  const rich = journalContentHtml('<p>Hello <strong>wood</strong></p><script>alert(1)</script>');
+  assert.match(rich, /<p>Hello <strong>wood<\/strong><\/p>/);
+  assert.equal(rich.includes("script"), false);
+  assert.equal(journalContentHtml("").length, 0);
 });

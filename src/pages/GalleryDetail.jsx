@@ -4,7 +4,9 @@ import BackLink from "../components/BackLink.jsx";
 import Button from "../components/Button.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import GalleryMediaPlayer from "../components/gallery/GalleryMediaPlayer.jsx";
+import JournalHtml from "../components/gallery/JournalHtml.jsx";
 import { galleryPostCopy, journalRelatedLinks, orderedGalleryMedia } from "../data/gallery.js";
+import { journalContentPlain } from "../data/journalContent.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { getPublicGalleryPost } from "../services/galleryService.js";
 import { mediaUrl } from "../config/api.js";
@@ -86,7 +88,7 @@ export default function GalleryDetail() {
     <section className="page-end">
       <Seo
         title={copy.title}
-        description={copy.excerpt || copy.content || t("seo.galleryDetail.description")}
+        description={copy.excerpt || journalContentPlain(copy.content) || t("seo.galleryDetail.description")}
         image={coverUrl}
         breadcrumbs={[
           { name: t("nav.home"), path: "/" },
@@ -95,7 +97,7 @@ export default function GalleryDetail() {
         ]}
         jsonLd={articleJsonLd({
           headline: copy.title,
-          description: copy.excerpt || copy.content,
+          description: copy.excerpt || journalContentPlain(copy.content),
           url: absoluteUrl(`/gallery/${id}`, publicSiteUrl()),
           image: coverUrl,
           datePublished: post.publishedAt || undefined,
@@ -114,9 +116,7 @@ export default function GalleryDetail() {
           </p>
         ) : null}
         {media[0] ? <GalleryMediaPlayer item={media[0]} title={copy.title} /> : null}
-        {copy.content ? (
-          <p className="mt-8 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">{copy.content}</p>
-        ) : null}
+        {copy.content ? <JournalHtml html={copy.content} className="mt-8" /> : null}
         {media.length > 1 ? (
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
             {media.slice(1).map((item, index) => (
