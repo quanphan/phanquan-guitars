@@ -5,12 +5,22 @@ import { errorText } from "../../auth/errorText.js";
 import { fieldErrorsFromPayload } from "../../auth/registerPayload.js";
 import HtmlEditor from "../../components/admin/HtmlEditor.jsx";
 import ProductImagesField from "../../components/admin/ProductImagesField.jsx";
+import ServiceDetailFields from "../../components/admin/ServiceDetailFields.jsx";
 import ServiceOptionGroupsEditor from "../../components/admin/ServiceOptionGroupsEditor.jsx";
 import Field, { fieldClass } from "../../components/auth/Field.jsx";
 import Button from "../../components/Button.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
 import { slugifyName } from "../../auth/catalog.js";
-import { optionGroupsFromItem, optionGroupsToPayload, serviceItemImagePaths, serviceLocale } from "../../data/services.js";
+import {
+  galleryImagesFromItem,
+  galleryImagesToPayload,
+  optionGroupsFromItem,
+  optionGroupsToPayload,
+  processStepsFromItem,
+  processStepsToPayload,
+  serviceItemImagePaths,
+  serviceLocale,
+} from "../../data/services.js";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { uploadAdminImage } from "../../services/adminCatalogService.js";
 import {
@@ -33,6 +43,18 @@ const emptyForm = {
   isActive: true,
   optionGroups: [],
   variantPrices: [],
+  enIntroduction: "",
+  viIntroduction: "",
+  enIncluded: "",
+  viIncluded: "",
+  enMaterials: "",
+  viMaterials: "",
+  enDuration: "",
+  viDuration: "",
+  enNotes: "",
+  viNotes: "",
+  processSteps: [],
+  gallery: [],
 };
 
 function isCopyQuery(value) {
@@ -54,6 +76,18 @@ function formFromItem(item, { remapIds = false } = {}) {
     isActive: item.isActive !== false,
     optionGroups: options.optionGroups,
     variantPrices: options.variantPrices,
+    enIntroduction: item.translations?.en?.introduction || "",
+    viIntroduction: item.translations?.vi?.introduction || "",
+    enIncluded: item.translations?.en?.included || "",
+    viIncluded: item.translations?.vi?.included || "",
+    enMaterials: item.translations?.en?.materials || "",
+    viMaterials: item.translations?.vi?.materials || "",
+    enDuration: item.translations?.en?.duration || "",
+    viDuration: item.translations?.vi?.duration || "",
+    enNotes: item.translations?.en?.notes || "",
+    viNotes: item.translations?.vi?.notes || "",
+    processSteps: processStepsFromItem(item),
+    gallery: galleryImagesFromItem(item),
   };
 }
 
@@ -131,9 +165,27 @@ export default function ServiceItemEditor() {
       currency: form.currency || null,
       isActive: form.isActive,
       translations: {
-        en: { title: form.enTitle, html: form.enHtml },
-        vi: { title: form.viTitle, html: form.viHtml },
+        en: {
+          title: form.enTitle,
+          html: form.enHtml,
+          introduction: form.enIntroduction,
+          included: form.enIncluded,
+          materials: form.enMaterials,
+          duration: form.enDuration,
+          notes: form.enNotes,
+        },
+        vi: {
+          title: form.viTitle,
+          html: form.viHtml,
+          introduction: form.viIntroduction,
+          included: form.viIncluded,
+          materials: form.viMaterials,
+          duration: form.viDuration,
+          notes: form.viNotes,
+        },
       },
+      processSteps: processStepsToPayload(form.processSteps),
+      gallery: galleryImagesToPayload(form.gallery),
       ...options,
     };
     const result = isNew
@@ -211,6 +263,13 @@ export default function ServiceItemEditor() {
           variantPrices={form.variantPrices}
           disabled={!canWrite}
           onChange={(optionGroups, variantPrices) => setForm((current) => ({ ...current, optionGroups, variantPrices }))}
+        />
+        <ServiceDetailFields
+          form={form}
+          setField={setField}
+          canWrite={canWrite}
+          canUpload={hasPermission("uploads.write")}
+          upload={(file) => uploadAdminImage(authorizedFormRequest, { file, scope: "services" })}
         />
         {canWrite ? (
           <Button type="submit" disabled={saving || loading}>

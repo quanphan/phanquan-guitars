@@ -1,10 +1,10 @@
 import { Navigate, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { categoryFallbackKey } from "../data/services.js";
-import { getPublicServiceCategory } from "../services/serviceCatalog.js";
+import { getPublicServicePage } from "../services/serviceCatalog.js";
 import NotFound from "./NotFound.jsx";
 import ServiceCategory from "./ServiceCategory.jsx";
-import ServiceItemDetail from "./ServiceItemDetail.jsx";
+import ServiceDetailPage from "./ServiceDetailPage.jsx";
 
 export default function ServicePage() {
   const { slug } = useParams();
@@ -14,7 +14,7 @@ export default function ServicePage() {
   useEffect(() => {
     let cancelled = false;
     setStatus("loading");
-    getPublicServiceCategory(slug).then((result) => {
+    getPublicServicePage(slug).then((result) => {
       if (cancelled) return;
       if (!result.ok) {
         const fallbackKey = categoryFallbackKey(slug);
@@ -46,7 +46,13 @@ export default function ServicePage() {
   }
 
   if (status === "ready" && payload?.type === "item" && payload.item) {
-    return <ServiceItemDetail item={payload.item} category={payload.category} />;
+    return (
+      <ServiceDetailPage
+        item={payload.item}
+        category={payload.category}
+        related={payload.related || payload.items || []}
+      />
+    );
   }
 
   return (

@@ -167,10 +167,97 @@ export function optionValueLabel(value, language) {
 }
 
 export const SERVICE_ITEM_IMAGE_MAX = 5;
+export const SERVICE_GALLERY_MAX = 8;
+export const SERVICE_PROCESS_MAX = 12;
+
+export function emptyProcessStep() {
+  return {
+    id: newServiceOptionId("p"),
+    enTitle: "",
+    viTitle: "",
+    enDescription: "",
+    viDescription: "",
+    imagePath: "",
+  };
+}
+
+export function processStepsFromItem(item) {
+  return (Array.isArray(item?.processSteps) ? item.processSteps : []).map((step, index) => ({
+    id: step.id || newServiceOptionId("p"),
+    sortOrder: Number(step.sortOrder) || index,
+    enTitle: step.translations?.en?.title || step.title || "",
+    viTitle: step.translations?.vi?.title || "",
+    enDescription: step.translations?.en?.description || step.description || "",
+    viDescription: step.translations?.vi?.description || "",
+    imagePath: step.imagePath || "",
+  }));
+}
+
+export function processStepsToPayload(steps) {
+  return (steps || []).slice(0, SERVICE_PROCESS_MAX).map((step, index) => ({
+    id: step.id || newServiceOptionId("p"),
+    sortOrder: index,
+    imagePath: step.imagePath || null,
+    translations: {
+      en: { title: step.enTitle || "", description: step.enDescription || "" },
+      vi: { title: step.viTitle || "", description: step.viDescription || "" },
+    },
+  }));
+}
+
+export function processStepCopy(step, language) {
+  const locale = serviceLocale(step, language);
+  return {
+    title: locale.title || step.title || "",
+    description: locale.description || step.description || "",
+  };
+}
+
+export function galleryImagesFromItem(item) {
+  return (Array.isArray(item?.gallery) ? item.gallery : [])
+    .map((entry, index) => ({
+      path: entry.path || entry.imagePath || "",
+      sortOrder: Number(entry.sortOrder) || index,
+      enCaption: entry.translations?.en?.caption || entry.caption || "",
+      viCaption: entry.translations?.vi?.caption || "",
+    }))
+    .filter((entry) => entry.path)
+    .slice(0, SERVICE_GALLERY_MAX);
+}
+
+export function galleryImagesToPayload(images) {
+  return (images || [])
+    .filter((entry) => entry?.path)
+    .slice(0, SERVICE_GALLERY_MAX)
+    .map((entry, index) => ({
+      path: entry.path,
+      sortOrder: index,
+      translations: {
+        en: { caption: entry.enCaption || "" },
+        vi: { caption: entry.viCaption || "" },
+      },
+    }));
+}
+
+export function galleryCaption(entry, language) {
+  return serviceLocale(entry, language).caption || entry.caption || "";
+}
+
+export function relatedServiceItems(items, currentId) {
+  return (Array.isArray(items) ? items : []).filter(
+    (item) => item && item.id !== currentId && serviceItemPublicPath(item) && item.isActive !== false,
+  );
+}
+
+export function serviceIntroText(copy) {
+  return serviceHtmlPreviewText(copy?.introduction) || serviceHtmlPreviewText(copy?.html);
+}
 
 export function serviceItemPublicPath(item) {
   const slug = typeof item?.slug === "string" ? item.slug.trim() : "";
-  return slug ? `/services/${slug}` : "";
+  if (slug) return `/services/${slug}`;
+  const id = typeof item?.id === "string" ? item.id.trim() : "";
+  return id ? `/services/${id}` : "";
 }
 
 export function serviceItemImagePaths(item) {

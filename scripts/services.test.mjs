@@ -136,5 +136,6 @@ test("service items keep at most five unique images and fall back to imagePath",
     "Neck Straightening Fret Installation",
   );
   assert.equal(serviceItemPublicPath({ slug: "guitar-setup-fretwork" }), "/services/guitar-setup-fretwork");
+  assert.equal(serviceItemPublicPath({ id: "6ad6d49b2c2093bb4787bebf" }), "/services/6ad6d49b2c2093bb4787bebf");
   assert.equal(serviceItemPublicPath({}), "");
 });

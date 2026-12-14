@@ -49,7 +49,32 @@ export async function getPublicServiceCategory(slug) {
     category: result.payload.data.category,
     item: result.payload.data.item || null,
     items: Array.isArray(result.payload.data.items) ? result.payload.data.items : [],
+    related: Array.isArray(result.payload.data.related) ? result.payload.data.related : [],
   };
+}
+
+export async function getPublicServicePage(slug) {
+  const direct = await getPublicServiceCategory(slug);
+  if (direct.ok) return direct;
+  if (direct.status !== 404) return direct;
+  const listed = await listPublicServices();
+  if (!listed.ok) return direct;
+  for (const category of listed.items) {
+    if (!category?.slug || category.linkMode === "contact") continue;
+    const page = await getPublicServiceCategory(category.slug);
+    if (!page.ok || page.type === "item") continue;
+    const item = (page.items || []).find((entry) => entry.id === slug || entry.slug === slug);
+    if (!item) continue;
+    return {
+      ok: true,
+      type: "item",
+      category: page.category,
+      item,
+      items: [],
+      related: page.items,
+    };
+  }
+  return direct;
 }
 
 export async function listAdminServiceCategories(request) {

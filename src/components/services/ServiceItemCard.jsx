@@ -2,7 +2,6 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import ProductPrice from "../ProductPrice.jsx";
-import ServiceDescriptionModal from "./ServiceDescriptionModal.jsx";
 import { mediaUrl } from "../../config/api.js";
 import { ImageSkeleton } from "../ContentImage.jsx";
 import CatalogCardCoverImage, { CATALOG_CARD_COVER_FRAME } from "../cards/CatalogCardCoverImage.jsx";
@@ -84,7 +83,6 @@ export default function ServiceItemCard({ item, categorySlug }) {
   const [selected, setSelected] = useState(() => groups.map((group) => group.values?.[0]?.id || ""));
   const [feedback, setFeedback] = useState("");
   const [saving, setSaving] = useState(false);
-  const [openDescription, setOpenDescription] = useState(false);
   const [overflows, setOverflows] = useState(false);
   const descriptionRef = useRef(null);
   const cartEnabled = isCartCategory(categorySlug);
@@ -132,13 +130,7 @@ export default function ServiceItemCard({ item, categorySlug }) {
         <ServiceItemMedia paths={imagePaths} alt={heading} />
         <div className={`${catalogCard.copy} flex-1 pb-5`}>
           <h2 className="line-clamp-2 min-h-[2.6em] font-display text-2xl leading-tight tracking-wide text-ivory sm:text-3xl">
-            {href ? (
-              <Link to={href} className="transition-colors hover:text-gold">
-                {heading}
-              </Link>
-            ) : (
-              heading
-            )}
+            {heading}
           </h2>
           <p
             ref={descriptionRef}
@@ -146,14 +138,13 @@ export default function ServiceItemCard({ item, categorySlug }) {
           >
             {serviceHtmlPreviewText(copy.html) || "\u00a0"}
           </p>
-          {overflows && copy.html ? (
-            <button
-              type="button"
-              onClick={() => setOpenDescription(true)}
+          {overflows && copy.html && href ? (
+            <Link
+              to={href}
               className="mt-1 text-left text-[11px] uppercase tracking-[0.18em] text-gold transition-colors hover:text-ivory focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
             >
               {t("services.detail.readMore")}
-            </button>
+            </Link>
           ) : (
             <span className="mt-1 block min-h-[1.15rem]" aria-hidden="true" />
           )}
@@ -239,13 +230,6 @@ export default function ServiceItemCard({ item, categorySlug }) {
           ) : null}
         </div>
       </CatalogCardShell>
-      {openDescription ? (
-        <ServiceDescriptionModal
-          title={heading}
-          html={copy.html}
-          onClose={() => setOpenDescription(false)}
-        />
-      ) : null}
     </Reveal>
   );
 }
