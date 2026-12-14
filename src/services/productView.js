@@ -37,9 +37,9 @@ export function toPublicInstrument(product, catalogNames = {}) {
     currency: typeof product.currency === "string" ? product.currency : "",
     productType: readProductType(product),
     availability: quantity == null || quantity > 0 ? "available" : "sold",
-    images: paths.map((path) => ({
+    images: paths.map((path, index) => ({
       src: mediaUrl(path),
-      alt: product.name,
+      alt: index > 0 ? `${product.name} (${index + 1})` : product.name,
     })),
     specTabs,
     isDemo: false,

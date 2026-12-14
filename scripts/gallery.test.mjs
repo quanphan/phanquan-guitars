@@ -13,6 +13,7 @@ import {
   galleryPostHasVideo,
   galleryPostPath,
   homeGalleryPosts,
+  journalRelatedLinks,
   publicGalleryFilters,
   sortGalleryPosts,
   storyVideo,
@@ -50,6 +51,17 @@ test("gallery filters hide other categories and keep published-looking lists int
   assert.ok(GALLERY_CATEGORIES.includes("process"));
   assert.ok(!GALLERY_CATEGORIES.includes("video"));
   assert.deepEqual(GALLERY_SYSTEM_FILTERS, ["all", "video"]);
+});
+
+test("journal related links stay on existing public routes by category", () => {
+  assert.deepEqual(
+    journalRelatedLinks({ category: "materials" }).map((item) => item.path),
+    ["/guitars", "/how-to-build"],
+  );
+  assert.deepEqual(
+    journalRelatedLinks({ category: "finish" }).map((item) => item.path),
+    ["/services", "/build-process"],
+  );
 });
 
 test("public filters keep ALL and VIDEO then enabled categories by sortOrder", () => {

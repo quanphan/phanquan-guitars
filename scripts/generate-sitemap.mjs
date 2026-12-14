@@ -1,62 +1,110 @@
 import { writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { collectSitemapPaths, renderSitemapXml } from "../src/seo/sitemap.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const PATHS = [
-  "/",
-  "/guitars",
-  "/in-stock",
-  "/services",
-  "/services/guitar-repair",
-  "/services/tools-equipment",
-  "/gallery",
-  "/custom-build",
-  "/build-process",
-  "/how-to-build",
-  "/about",
-  "/contact",
-];
 
 function siteOrigin() {
-  const value = String(process.env.VITE_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
-  return value || "https://example.com";
+  return String(process.env.VITE_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "") || "https://phanquanguitars.com";
 }
 
-function loc(origin, path, lang) {
-  const url = new URL(path, `${origin}/`);
-  if (lang === "vi") url.searchParams.set("lang", "vi");
-  return url.toString();
+function apiOrigin() {
+  return String(process.env.SITEMAP_API_ORIGIN || process.env.VITE_API_BASE_URL || process.env.VITE_API_RAILWAY || "")
+    .trim()
+    .replace(/\/+$/, "");
 }
 
-function urlset(origin) {
-  const lastmod = new Date().toISOString().slice(0, 10);
-  const body = PATHS.map((path) => {
-    const en = loc(origin, path, "en");
-    const vi = loc(origin, path, "vi");
-    return `  <url>
-    <loc>${en}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="${en}" />
-    <xhtml:link rel="alternate" hreflang="vi" href="${vi}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${en}" />
-  </url>
-  <url>
-    <loc>${vi}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="${en}" />
-    <xhtml:link rel="alternate" hreflang="vi" href="${vi}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${en}" />
-  </url>`;
-  }).join("\n");
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${body}
-</urlset>
-`;
+async function readText(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const response = await fetch(url, { signal: controller.signal, headers: { accept: "application/xml, application/json" } });
+    if (!response.ok) return null;
+    return response.text();
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function readJson(url) {
+  const text = await readText(url);
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}
+
+function payloadItems(body) {
+  if (Array.isArray(body?.data)) return body.data;
+  if (Array.isArray(body?.data?.items)) return body.data.items;
+  return [];
+}
+
+async function fetchAllProducts(origin) {
+  const items = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const body = await readJson(`${origin}/api/products?page=${page}&limit=50&sort=manual`);
+    const batch = payloadItems(body);
+    items.push(...batch);
+    totalPages = Number(body?.meta?.totalPages) || 1;
+    page += 1;
+  } while (page <= totalPages && page <= 40);
+  return items;
+}
+
+async function fetchGallery(origin) {
+  const items = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const body = await readJson(`${origin}/api/gallery?page=${page}&limit=50`);
+    items.push(...payloadItems(body));
+    totalPages = Number(body?.meta?.totalPages) || 1;
+    page += 1;
+  } while (page <= totalPages && page <= 20);
+  return items;
+}
+
+async function fetchServiceItems(origin, services) {
+  const items = [];
+  for (const category of services) {
+    if (!category?.slug || category.linkMode === "contact") continue;
+    const body = await readJson(`${origin}/api/services/${encodeURIComponent(category.slug)}`);
+    const listed = Array.isArray(body?.data?.items) ? body.data.items : [];
+    items.push(...listed);
+  }
+  return items;
+}
+
+async function fetchPublicLists(origin) {
+  if (!origin) return { products: [], series: [], services: [], serviceItems: [], gallery: [] };
+  const [products, series, services, gallery] = await Promise.all([
+    fetchAllProducts(origin),
+    readJson(`${origin}/api/catalog/series`).then((body) => payloadItems(body)),
+    readJson(`${origin}/api/services`).then((body) => payloadItems(body)),
+    fetchGallery(origin),
+  ]);
+  const serviceItems = await fetchServiceItems(origin, services);
+  return { products, series, services, serviceItems, gallery };
+}
+
+function looksLikeSitemap(xml) {
+  return typeof xml === "string" && xml.includes("<urlset") && xml.includes("<loc>");
 }
 
 const origin = siteOrigin();
-const xml = urlset(origin);
-await writeFile(join(ROOT, "public/sitemap.xml"), xml);
-console.info(`Wrote public/sitemap.xml for ${origin}`);
+const api = apiOrigin();
+const liveXml = api ? await readText(`${api}/api/sitemap.xml`) : null;
+const xml = looksLikeSitemap(liveXml)
+  ? liveXml
+  : renderSitemapXml(collectSitemapPaths(await fetchPublicLists(api)), origin);
+await writeFile(join(ROOT, "public/sitemap.xml"), xml.endsWith("\n") ? xml : `${xml}\n`);
+const source = looksLikeSitemap(liveXml) ? "API /api/sitemap.xml" : "public list composition";
+console.info(`Wrote public/sitemap.xml for ${origin} from ${source}`);

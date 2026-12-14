@@ -9,6 +9,7 @@ import ServiceOptionGroupsEditor from "../../components/admin/ServiceOptionGroup
 import Field, { fieldClass } from "../../components/auth/Field.jsx";
 import Button from "../../components/Button.jsx";
 import PageHeader from "../../components/PageHeader.jsx";
+import { slugifyName } from "../../auth/catalog.js";
 import { optionGroupsFromItem, optionGroupsToPayload, serviceItemImagePaths, serviceLocale } from "../../data/services.js";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
 import { uploadAdminImage } from "../../services/adminCatalogService.js";
@@ -21,6 +22,7 @@ import {
 
 const emptyForm = {
   categoryId: "",
+  slug: "",
   enTitle: "",
   viTitle: "",
   enHtml: "",
@@ -41,6 +43,7 @@ function formFromItem(item, { remapIds = false } = {}) {
   const options = optionGroupsFromItem(item, { remapIds });
   return {
     categoryId: item.categoryId || "",
+    slug: item.slug || "",
     enTitle: item.translations?.en?.title || item.title || "",
     viTitle: item.translations?.vi?.title || "",
     enHtml: item.translations?.en?.html || "",
@@ -64,6 +67,7 @@ export default function ServiceItemEditor() {
   const { authorizedRequest, authorizedFormRequest, hasPermission } = useAuth();
   const canWrite = hasPermission("catalog.write");
   const [form, setForm] = useState({ ...emptyForm, categoryId: params.get("categoryId") || "" });
+  const [slugLocked, setSlugLocked] = useState(false);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(!isNew || Boolean(copyFrom));
   const [saving, setSaving] = useState(false);
@@ -86,6 +90,11 @@ export default function ServiceItemEditor() {
   }, [authorizedRequest]);
 
   useEffect(() => {
+    if (slugLocked || !isNew) return;
+    setForm((current) => ({ ...current, slug: slugifyName(current.enTitle || current.viTitle) }));
+  }, [form.enTitle, form.viTitle, isNew, slugLocked]);
+
+  useEffect(() => {
     const sourceId = isNew ? copyFrom : id;
     if (!sourceId) return undefined;
     let cancelled = false;
@@ -97,6 +106,7 @@ export default function ServiceItemEditor() {
         return;
       }
       setForm(formFromItem(result.item, { remapIds: Boolean(copyFrom) }));
+      setSlugLocked(!copyFrom);
       setLoading(false);
     });
     return () => {
@@ -114,6 +124,7 @@ export default function ServiceItemEditor() {
     const imagePaths = serviceItemImagePaths({ imagePaths: form.imagePaths });
     const body = {
       categoryId: form.categoryId,
+      slug: form.slug,
       imagePaths,
       imagePath: imagePaths[0] || null,
       price: form.price === "" ? null : Number(form.price),
@@ -162,6 +173,17 @@ export default function ServiceItemEditor() {
             ))}
           </select>
         </label>
+        <Field
+          id="slug"
+          label={t("admin.services.fields.slug")}
+          value={form.slug}
+          onChange={(value) => {
+            setSlugLocked(true);
+            setField("slug", value);
+          }}
+          error={fieldErrors.slug}
+          disabled={!canWrite}
+        />
         <Field id="enTitle" label={t("admin.services.fields.enTitle")} value={form.enTitle} onChange={(value) => setField("enTitle", value)} error={fieldErrors.enTitle} disabled={!canWrite} />
         <Field id="viTitle" label={t("admin.services.fields.viTitle")} value={form.viTitle} onChange={(value) => setField("viTitle", value)} error={fieldErrors.viTitle} disabled={!canWrite} />
         <HtmlEditor id="enHtml" label={t("admin.services.fields.enHtml")} value={form.enHtml} onChange={(value) => setField("enHtml", value)} disabled={!canWrite} hint={t("admin.services.htmlHint")} />

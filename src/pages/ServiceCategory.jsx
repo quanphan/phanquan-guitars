@@ -5,22 +5,35 @@ import Button from "../components/Button.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import ServiceItemCard from "../components/services/ServiceItemCard.jsx";
 import { PRODUCT_GRID_BREAKPOINTS } from "../data/catalogGrid.js";
-import { categoryFallbackKey, serviceLocale } from "../data/services.js";
+import { categoryFallbackKey, serviceHtmlPreviewText, serviceLocale } from "../data/services.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { getPublicServiceCategory } from "../services/serviceCatalog.js";
 import Seo from "../components/Seo.jsx";
-import { serviceJsonLd } from "../seo/jsonLd.js";
+import { serviceItemListJsonLd, serviceJsonLd } from "../seo/jsonLd.js";
 import { absoluteUrl, publicSiteUrl } from "../seo/site.js";
 import { mediaUrl } from "../config/api.js";
 
-export default function ServiceCategory() {
-  const { slug } = useParams();
+export default function ServiceCategory({
+  slug: slugProp,
+  status: statusProp,
+  category: categoryProp,
+  items: itemsProp,
+}) {
+  const params = useParams();
+  const slug = slugProp || params.slug;
   const { t, language } = useLanguage();
-  const [status, setStatus] = useState("loading");
-  const [category, setCategory] = useState(null);
-  const [items, setItems] = useState([]);
+  const controlled = statusProp != null;
+  const [status, setStatus] = useState(controlled ? statusProp : "loading");
+  const [category, setCategory] = useState(controlled ? categoryProp : null);
+  const [items, setItems] = useState(controlled ? itemsProp || [] : []);
 
   useEffect(() => {
+    if (controlled) {
+      setStatus(statusProp);
+      setCategory(categoryProp);
+      setItems(itemsProp || []);
+      return undefined;
+    }
     let cancelled = false;
     setStatus("loading");
     getPublicServiceCategory(slug).then((result) => {
@@ -45,7 +58,7 @@ export default function ServiceCategory() {
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [categoryProp, controlled, itemsProp, slug, statusProp]);
 
   if (status === "missing") {
     if (slug === "3d-design-cnc") return <Navigate to="/contact" replace />;
@@ -69,12 +82,27 @@ export default function ServiceCategory() {
           { name: t("nav.services"), path: "/services" },
           { name: title, path },
         ]}
-        jsonLd={serviceJsonLd({
-          name: title,
-          description: description || t("seo.serviceDetail.description"),
-          url: absoluteUrl(path, publicSiteUrl()),
-          image: category?.imagePath ? mediaUrl(category.imagePath) : undefined,
-        })}
+        jsonLd={[
+          serviceJsonLd({
+            name: title,
+            description: description || t("seo.serviceDetail.description"),
+            url: absoluteUrl(path, publicSiteUrl()),
+            image: category?.imagePath ? mediaUrl(category.imagePath) : undefined,
+          }),
+          serviceItemListJsonLd({
+            name: title,
+            url: absoluteUrl(path, publicSiteUrl()),
+            items: items.map((item) => {
+              const copy = serviceLocale(item, language);
+              const href = item.slug ? `/services/${item.slug}` : "";
+              return {
+                name: copy.title || item.title,
+                description: serviceHtmlPreviewText(copy.html),
+                url: href ? absoluteUrl(href, publicSiteUrl()) : undefined,
+              };
+            }),
+          }),
+        ]}
       />
       <PageHeader title={title} description={description || t("services.detail.intro")}>
         <div className="mt-8">

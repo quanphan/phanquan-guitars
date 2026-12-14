@@ -24,7 +24,7 @@ export function webSiteJsonLd({ url, language } = {}) {
   };
 }
 
-export function breadcrumbJsonLd(items, origin) {
+export function breadcrumbJsonLd(items, origin, language) {
   const list = (items || []).filter((item) => item?.name && item?.path);
   if (!list.length) return null;
   return {
@@ -33,7 +33,27 @@ export function breadcrumbJsonLd(items, origin) {
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: absoluteUrl(item.path, origin),
+      item: language === "vi"
+        ? `${absoluteUrl(item.path, origin)}${item.path.includes("?") ? "&" : "?"}lang=vi`
+        : absoluteUrl(item.path, origin),
+    })),
+  };
+}
+
+export function serviceItemListJsonLd({ name, url, items = [] } = {}) {
+  const list = items.filter((item) => item?.name);
+  if (!list.length) return null;
+  return {
+    "@type": "ItemList",
+    name,
+    url,
+    numberOfItems: list.length,
+    itemListElement: list.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      description: item.description || undefined,
+      url: item.url || undefined,
     })),
   };
 }
@@ -78,12 +98,15 @@ export function serviceJsonLd({ name, description, url, image }) {
   return data;
 }
 
-export function articleJsonLd({ headline, description, url, image, datePublished, dateModified }) {
+export function articleJsonLd({ headline, description, url, image, datePublished, dateModified, author }) {
   if (!headline) return null;
   const data = {
     "@type": "Article",
     headline,
     publisher: { "@type": "Organization", name: SITE_NAME },
+    author: author
+      ? { "@type": "Person", name: author }
+      : { "@type": "Organization", name: SITE_NAME },
   };
   if (description) data.description = description;
   if (url) data.url = url;

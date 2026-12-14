@@ -13,6 +13,7 @@ import { contactPagePath } from "../services/contactInquiry.js";
 import { toPublicInstrument } from "../services/productView.js";
 import Seo from "../components/Seo.jsx";
 import { productJsonLd } from "../seo/jsonLd.js";
+import { productSeoDescription } from "../seo/productMeta.js";
 import { absoluteUrl, publicSiteUrl } from "../seo/site.js";
 
 export default function GuitarDetail() {
@@ -86,7 +87,7 @@ export default function GuitarDetail() {
     <article className="page-end bg-charcoal">
       <Seo
         title={guitar.name}
-        description={guitar.description || t("seo.guitarDetail.description")}
+        description={productSeoDescription(guitar, t("seo.guitarDetail.description"))}
         image={guitar.images?.[0]?.src}
         breadcrumbs={[
           { name: t("nav.home"), path: "/" },
@@ -95,7 +96,7 @@ export default function GuitarDetail() {
         ]}
         jsonLd={productJsonLd({
           name: guitar.name,
-          description: guitar.description,
+          description: productSeoDescription(guitar),
           images: (guitar.images || []).map((item) => item.src).filter(Boolean),
           url: absoluteUrl(path, origin),
           price: guitar.price,

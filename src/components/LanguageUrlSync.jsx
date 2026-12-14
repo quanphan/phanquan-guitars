@@ -1,30 +1,36 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
+import {
+  applyLanguageSearchParams,
+  languageFromHistorySearch,
+  languageSearchNeedsUpdate,
+} from "../i18n/languageUrl.js";
 import { shouldNoindexPath } from "../seo/site.js";
 
 export default function LanguageUrlSync() {
   const { language, setLanguage } = useLanguage();
   const { pathname } = useLocation();
   const [params, setParams] = useSearchParams();
+  const skipWriteFromHistory = useRef(false);
 
   useEffect(() => {
-    const fromUrl = params.get("lang");
-    if ((fromUrl === "en" || fromUrl === "vi") && fromUrl !== language) {
-      setLanguage(fromUrl);
+    function onPopState() {
+      skipWriteFromHistory.current = true;
+      setLanguage(languageFromHistorySearch(new URLSearchParams(window.location.search)));
     }
-  }, [params, language, setLanguage]);
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, [setLanguage]);
 
   useEffect(() => {
+    if (skipWriteFromHistory.current) {
+      skipWriteFromHistory.current = false;
+      return;
+    }
     if (shouldNoindexPath(pathname)) return;
-    const current = params.get("lang");
-    const desired = language === "vi" ? "vi" : null;
-    if (desired && current === desired) return;
-    if (!desired && !current) return;
-    const next = new URLSearchParams(params);
-    if (desired) next.set("lang", desired);
-    else next.delete("lang");
-    setParams(next, { replace: true });
+    if (!languageSearchNeedsUpdate(params, language)) return;
+    setParams(applyLanguageSearchParams(params, language), { replace: true });
   }, [language, params, pathname, setParams]);
 
   return null;

@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import ProductPrice from "../ProductPrice.jsx";
 import ServiceDescriptionModal from "./ServiceDescriptionModal.jsx";
 import { mediaUrl } from "../../config/api.js";
@@ -14,6 +15,7 @@ import {
   resolveServiceItemPrice,
   serviceHtmlPreviewText,
   serviceItemImagePaths,
+  serviceItemPublicPath,
   serviceLocale,
 } from "../../data/services.js";
 import { useLanguage } from "../../i18n/LanguageContext.jsx";
@@ -88,6 +90,7 @@ export default function ServiceItemCard({ item, categorySlug }) {
   const cartEnabled = isCartCategory(categorySlug);
   const { addItem } = useCart();
   const imagePaths = serviceItemImagePaths(item);
+  const href = serviceItemPublicPath(item);
 
   const price = useMemo(
     () => resolveServiceItemPrice(item, selected),
@@ -129,7 +132,13 @@ export default function ServiceItemCard({ item, categorySlug }) {
         <ServiceItemMedia paths={imagePaths} alt={heading} />
         <div className={`${catalogCard.copy} flex-1 pb-5`}>
           <h2 className="line-clamp-2 min-h-[2.6em] font-display text-2xl leading-tight tracking-wide text-ivory sm:text-3xl">
-            {heading}
+            {href ? (
+              <Link to={href} className="transition-colors hover:text-gold">
+                {heading}
+              </Link>
+            ) : (
+              heading
+            )}
           </h2>
           <p
             ref={descriptionRef}

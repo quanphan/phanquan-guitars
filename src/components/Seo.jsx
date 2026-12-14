@@ -34,9 +34,9 @@ function SeoHead({ override }) {
   const isHome = pathname === "/";
   const title = formatSeoTitle(override?.title || copy.title, { isHome });
   const description = override?.description || copy.description;
-  const canonical = origin ? `${origin}${pathname}` : pathname;
   const viUrl = languageHref(pathname, "vi", origin);
   const enUrl = languageHref(pathname, "en", origin);
+  const canonical = language === "vi" ? viUrl : enUrl;
   const robots =
     override?.robots ||
     (override?.noindex || shouldNoindexPath(pathname) ? "noindex, nofollow" : "index, follow");
@@ -64,7 +64,7 @@ function SeoHead({ override }) {
         phone: settings.phone,
         workshops: settings.workshops,
       }),
-      breadcrumbJsonLd(override?.breadcrumbs, origin),
+      breadcrumbJsonLd(override?.breadcrumbs, origin, language),
       ...(Array.isArray(extra) ? extra : extra ? [extra] : []),
     ];
     return graphJsonLd(nodes);

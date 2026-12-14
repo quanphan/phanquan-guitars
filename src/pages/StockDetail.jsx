@@ -13,6 +13,7 @@ import { contactPagePath } from "../services/contactInquiry.js";
 import { toPublicInstrument } from "../services/productView.js";
 import Seo from "../components/Seo.jsx";
 import { productJsonLd } from "../seo/jsonLd.js";
+import { productSeoDescription } from "../seo/productMeta.js";
 import { absoluteUrl, publicSiteUrl } from "../seo/site.js";
 
 export default function StockDetail() {
@@ -93,7 +94,7 @@ export default function StockDetail() {
     <article className="page-end bg-charcoal">
       <Seo
         title={item.name}
-        description={item.description || t("seo.stockDetail.description")}
+        description={productSeoDescription(item, t("seo.stockDetail.description"))}
         image={item.images?.[0]?.src}
         breadcrumbs={[
           { name: t("nav.home"), path: "/" },
@@ -102,7 +103,7 @@ export default function StockDetail() {
         ]}
         jsonLd={productJsonLd({
           name: item.name,
-          description: item.description,
+          description: productSeoDescription(item),
           images: (item.images || []).map((entry) => entry.src).filter(Boolean),
           url: absoluteUrl(path, origin),
           price: item.price,

@@ -1,8 +1,9 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
   detectLanguageFromIp,
   getInitialLanguage,
   getStoredLanguage,
+  isSearchCrawler,
   persistLanguage,
   shouldSkipIpDetection,
 } from "./language.js";
@@ -42,6 +43,7 @@ export function LanguageProvider({ children, initialLanguage }) {
   useEffect(() => {
     if (initialLanguage) return;
     if (manualOverrideRef.current) return;
+    if (typeof navigator !== "undefined" && isSearchCrawler(navigator.userAgent)) return;
     if (getStoredLanguage()) return;
     if (shouldSkipIpDetection()) return;
 
@@ -58,22 +60,22 @@ export function LanguageProvider({ children, initialLanguage }) {
     };
   }, [initialLanguage]);
 
-  const value = useMemo(() => {
-    const setLanguage = (next) => {
-      if (next !== "en" && next !== "vi") return;
-      if (next === language) return;
-      manualOverrideRef.current = true;
-      persistLanguage(next);
-      applyDocumentLang(next);
-      setLanguageState(next);
-    };
+  const setLanguage = useCallback((next) => {
+    if (next !== "en" && next !== "vi") return;
+    manualOverrideRef.current = true;
+    persistLanguage(next);
+    applyDocumentLang(next);
+    setLanguageState((current) => (current === next ? current : next));
+  }, []);
 
-    return {
+  const value = useMemo(
+    () => ({
       language,
       setLanguage,
       t: (key) => tFor(language, key),
-    };
-  }, [language]);
+    }),
+    [language, setLanguage],
+  );
 
   return (
     <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>

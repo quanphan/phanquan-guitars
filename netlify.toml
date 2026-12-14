@@ -2,8 +2,140 @@
   command = "npm run build"
   publish = "dist"
 
-# React Router (BrowserRouter): serve index.html for client routes.
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/sitemap.xml"
+  [headers.values]
+    Content-Type = "application/xml; charset=utf-8"
+    Cache-Control = "public, max-age=300"
+
+[[headers]]
+  for = "/robots.txt"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Cache-Control = "public, max-age=86400"
+
+# Authoritative sitemap: live Mongo-backed API. robots.txt points here.
 [[redirects]]
-  from = "/*"
+  from = "/sitemap.xml"
+  to = "https://timbowebapi.up.railway.app/api/sitemap.xml"
+  status = 200
+  force = true
+
+# Known SPA routes stay HTTP 200. Unknown paths fall through to 404.html.
+[[redirects]]
+  from = "/"
   to = "/index.html"
   status = 200
+[[redirects]]
+  from = "/guitars"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/guitars/*"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/in-stock"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/in-stock/*"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/series/*"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/services"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/services/*"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/gallery"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/gallery/*"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/custom-build"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/build-process"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/how-to-build"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/about"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/contact"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/cart"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/cart/*"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/login"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/register"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/account"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/admin"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/admin/*"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404
+
+[[edge_functions]]
+  function = "public-entity-status"
+  path = "/guitars/*"
+
+[[edge_functions]]
+  function = "public-entity-status"
+  path = "/in-stock/*"
+
+[[edge_functions]]
+  function = "public-entity-status"
+  path = "/series/*"
+
+[[edge_functions]]
+  function = "public-entity-status"
+  path = "/services/*"
+
+[[edge_functions]]
+  function = "public-entity-status"
+  path = "/gallery/*"

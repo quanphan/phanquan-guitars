@@ -9,4 +9,4 @@ Disallow: /account
 Disallow: /cart
 Disallow: /cart/
 
-Sitemap: /sitemap.xml
+Sitemap: https://phanquanguitars.com/sitemap.xml

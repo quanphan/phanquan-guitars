@@ -4,9 +4,10 @@ import BackLink from "../components/BackLink.jsx";
 import Button from "../components/Button.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import GalleryMediaPlayer from "../components/gallery/GalleryMediaPlayer.jsx";
-import { galleryPostCopy, orderedGalleryMedia } from "../data/gallery.js";
+import { galleryPostCopy, journalRelatedLinks, orderedGalleryMedia } from "../data/gallery.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { getPublicGalleryPost } from "../services/galleryService.js";
+import { mediaUrl } from "../config/api.js";
 import Seo from "../components/Seo.jsx";
 import { articleJsonLd } from "../seo/jsonLd.js";
 import { absoluteUrl, publicSiteUrl } from "../seo/site.js";
@@ -61,6 +62,7 @@ export default function GalleryDetail() {
   if (status === "notFound" || !post) {
     return (
       <section className="page-start page-end mx-auto max-w-5xl px-6 lg:px-10">
+        <Seo title={t("seo.notFound.title")} description={t("gallery.errors.NOT_FOUND")} noindex />
         <p className="text-sm text-muted">{t("gallery.errors.NOT_FOUND")}</p>
         <Link to="/gallery" className="mt-6 inline-block text-[11px] uppercase tracking-[0.22em] text-gold">
           {t("gallery.title")}
@@ -71,12 +73,21 @@ export default function GalleryDetail() {
 
   const media = orderedGalleryMedia(post);
   const copy = galleryPostCopy(post, language);
+  const related = journalRelatedLinks(post);
+  const coverImage = media.find((item) => item.kind === "image");
+  const coverUrl = coverImage?.path ? mediaUrl(coverImage.path) : undefined;
+  const published = post.publishedAt ? new Date(post.publishedAt) : null;
+  const publishedLabel =
+    published && !Number.isNaN(published.getTime())
+      ? new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en-GB", { dateStyle: "long" }).format(published)
+      : "";
 
   return (
     <section className="page-end">
       <Seo
         title={copy.title}
-        description={copy.excerpt || t("seo.galleryDetail.description")}
+        description={copy.excerpt || copy.content || t("seo.galleryDetail.description")}
+        image={coverUrl}
         breadcrumbs={[
           { name: t("nav.home"), path: "/" },
           { name: t("nav.gallery"), path: "/gallery" },
@@ -84,8 +95,9 @@ export default function GalleryDetail() {
         ]}
         jsonLd={articleJsonLd({
           headline: copy.title,
-          description: copy.excerpt,
+          description: copy.excerpt || copy.content,
           url: absoluteUrl(`/gallery/${id}`, publicSiteUrl()),
+          image: coverUrl,
           datePublished: post.publishedAt || undefined,
           dateModified: post.updatedAt || undefined,
         })}
@@ -96,17 +108,34 @@ export default function GalleryDetail() {
         </div>
       </PageHeader>
       <div className="page-follow mx-auto max-w-5xl px-6 lg:px-10">
+        {publishedLabel ? (
+          <p className="text-[11px] uppercase tracking-[0.18em] text-gold">
+            {t("gallery.published")} {publishedLabel}
+          </p>
+        ) : null}
         {media[0] ? <GalleryMediaPlayer item={media[0]} title={copy.title} /> : null}
         {copy.content ? (
           <p className="mt-8 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">{copy.content}</p>
         ) : null}
         {media.length > 1 ? (
           <div className="mt-10 grid gap-6 sm:grid-cols-2">
-            {media.slice(1).map((item) => (
-              <GalleryMediaPlayer key={item.id} item={item} title={copy.title} />
+            {media.slice(1).map((item, index) => (
+              <GalleryMediaPlayer key={item.id} item={item} title={`${copy.title} (${index + 2})`} />
             ))}
           </div>
         ) : null}
+        <nav className="mt-12 border-t border-white/10 pt-8" aria-label={t("gallery.related")}>
+          <p className="text-[11px] uppercase tracking-[0.22em] text-gold">{t("gallery.related")}</p>
+          <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+            {related.map((item) => (
+              <li key={item.path}>
+                <Link to={item.path} className="text-sm text-ivory/80 transition-colors hover:text-gold">
+                  {t(`gallery.relatedLinks.${item.key}`)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </section>
   );

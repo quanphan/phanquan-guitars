@@ -168,6 +168,11 @@ export function optionValueLabel(value, language) {
 
 export const SERVICE_ITEM_IMAGE_MAX = 5;
 
+export function serviceItemPublicPath(item) {
+  const slug = typeof item?.slug === "string" ? item.slug.trim() : "";
+  return slug ? `/services/${slug}` : "";
+}
+
 export function serviceItemImagePaths(item) {
   const listed = Array.isArray(item?.imagePaths) ? item.imagePaths : [];
   const fallback = item?.imagePath ? [item.imagePath] : [];

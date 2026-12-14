@@ -45,7 +45,9 @@ export async function getPublicServiceCategory(slug) {
   }
   return {
     ok: true,
+    type: result.payload.data.type === "item" ? "item" : "category",
     category: result.payload.data.category,
+    item: result.payload.data.item || null,
     items: Array.isArray(result.payload.data.items) ? result.payload.data.items : [],
   };
 }

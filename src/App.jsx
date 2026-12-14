@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import AdminRoute from "./components/admin/AdminRoute.jsx";
 import CustomerRoute from "./components/auth/CustomerRoute.jsx";
@@ -6,16 +7,11 @@ import About from "./pages/About.jsx";
 import BuildProcess from "./pages/BuildProcess.jsx";
 import HowToBuild from "./pages/HowToBuild.jsx";
 import Account from "./pages/Account.jsx";
-import CustomBuild from "./pages/CustomBuild.jsx";
 import Gallery from "./pages/Gallery.jsx";
-import GalleryDetail from "./pages/GalleryDetail.jsx";
-import GuitarDetail from "./pages/GuitarDetail.jsx";
 import Guitars from "./pages/Guitars.jsx";
 import Home from "./pages/Home.jsx";
-import SeriesDetail from "./pages/SeriesDetail.jsx";
 import InStock from "./pages/InStock.jsx";
 import Services from "./pages/Services.jsx";
-import ServiceCategory from "./pages/ServiceCategory.jsx";
 import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import AdminIndex from "./pages/admin/AdminIndex.jsx";
@@ -44,11 +40,18 @@ import Contact from "./pages/Contact.jsx";
 import Cart from "./pages/Cart.jsx";
 import CartRequest from "./pages/CartRequest.jsx";
 import CartConfirmation from "./pages/CartConfirmation.jsx";
-import StockDetail from "./pages/StockDetail.jsx";
 import NotFound from "./pages/NotFound.jsx";
+
+const CustomBuild = lazy(() => import("./pages/CustomBuild.jsx"));
+const GuitarDetail = lazy(() => import("./pages/GuitarDetail.jsx"));
+const StockDetail = lazy(() => import("./pages/StockDetail.jsx"));
+const SeriesDetail = lazy(() => import("./pages/SeriesDetail.jsx"));
+const GalleryDetail = lazy(() => import("./pages/GalleryDetail.jsx"));
+const ServicePage = lazy(() => import("./pages/ServicePage.jsx"));
 
 export default function App() {
   return (
+    <Suspense fallback={null}>
     <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<Home />} />
@@ -58,7 +61,7 @@ export default function App() {
         <Route path="/in-stock" element={<InStock />} />
         <Route path="/in-stock/:slug" element={<StockDetail />} />
         <Route path="/services" element={<Services />} />
-        <Route path="/services/:slug" element={<ServiceCategory />} />
+        <Route path="/services/:slug" element={<ServicePage />} />
         <Route path="/gallery" element={<Gallery />} />
         <Route path="/gallery/:id" element={<GalleryDetail />} />
         <Route path="/custom-build" element={<CustomBuild />} />
@@ -107,5 +110,6 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }

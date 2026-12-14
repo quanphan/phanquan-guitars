@@ -193,6 +193,38 @@ export function galleryPostPath(id) {
   return slug ? `/gallery/${encodeURIComponent(slug)}` : "/gallery";
 }
 
+export function journalRelatedLinks(post) {
+  const category = String(post?.category || "");
+  if (category === "materials") {
+    return [
+      { path: "/guitars", key: "guitars" },
+      { path: "/how-to-build", key: "howToBuild" },
+    ];
+  }
+  if (category === "finish") {
+    return [
+      { path: "/services", key: "services" },
+      { path: "/build-process", key: "buildProcess" },
+    ];
+  }
+  if (category === "instruments") {
+    return [
+      { path: "/guitars", key: "guitars" },
+      { path: "/in-stock", key: "inStock" },
+    ];
+  }
+  if (category === "process" || category === "art-of-making") {
+    return [
+      { path: "/custom-build", key: "customBuild" },
+      { path: "/build-process", key: "buildProcess" },
+    ];
+  }
+  return [
+    { path: "/custom-build", key: "customBuild" },
+    { path: "/services", key: "services" },
+  ];
+}
+
 export function homeGalleryPosts(posts) {
   return sortGalleryPosts((Array.isArray(posts) ? posts : []).filter((post) => Boolean(post?.showAtHome)));
 }

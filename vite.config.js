@@ -50,5 +50,15 @@ export default defineConfig(({ mode }) => {
     optimizeDeps: {
       include: ["three", "@react-three/fiber", "@react-three/drei"],
     },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes("heic2any")) return "heic2any";
+            if (id.includes("node_modules/three") || id.includes("@react-three/")) return "three";
+          },
+        },
+      },
+    },
   };
 });

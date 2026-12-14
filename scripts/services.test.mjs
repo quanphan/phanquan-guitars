@@ -10,6 +10,7 @@ import {
   SERVICE_ITEM_IMAGE_MAX,
   serviceHtmlPreviewText,
   serviceItemImagePaths,
+  serviceItemPublicPath,
 } from "../src/data/services.js";
 import { tFor } from "../src/i18n/translations.js";
 import { safeServiceHtml } from "../src/data/services.js";
@@ -134,4 +135,6 @@ test("service items keep at most five unique images and fall back to imagePath",
     serviceHtmlPreviewText("<ul><li>Neck Straightening</li><li>Fret Installation</li></ul>"),
     "Neck Straightening Fret Installation",
   );
+  assert.equal(serviceItemPublicPath({ slug: "guitar-setup-fretwork" }), "/services/guitar-setup-fretwork");
+  assert.equal(serviceItemPublicPath({}), "");
 });

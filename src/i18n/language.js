@@ -13,6 +13,12 @@ export function isLanguage(value) {
   return value === "en" || value === "vi";
 }
 
+export function isSearchCrawler(userAgent) {
+  return /googlebot|bingbot|slurp|duckduckbot|baiduspider|yandex|facebookexternalhit|twitterbot|linkedinbot|applebot|embedly/i.test(
+    String(userAgent || ""),
+  );
+}
+
 export function getStoredLanguage(storage) {
   try {
     const value = storage?.getItem(STORAGE_KEY);
