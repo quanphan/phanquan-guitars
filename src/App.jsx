@@ -45,6 +45,7 @@ import Cart from "./pages/Cart.jsx";
 import CartRequest from "./pages/CartRequest.jsx";
 import CartConfirmation from "./pages/CartConfirmation.jsx";
 import StockDetail from "./pages/StockDetail.jsx";
+import NotFound from "./pages/NotFound.jsx";
 
 export default function App() {
   return (
@@ -103,6 +104,7 @@ export default function App() {
             <Route path=":kind/:id" element={<CatalogTermEditor />} />
           </Route>
         </Route>
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

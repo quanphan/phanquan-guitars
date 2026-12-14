@@ -16,13 +16,24 @@ function applyDocumentLang(language) {
   }
 }
 
+function languageFromLocation() {
+  if (typeof window === "undefined") return null;
+  try {
+    const value = new URLSearchParams(window.location.search).get("lang");
+    return value === "en" || value === "vi" ? value : null;
+  } catch {
+    return null;
+  }
+}
+
 export function LanguageProvider({ children, initialLanguage }) {
   const [language, setLanguageState] = useState(() => {
-    const next = initialLanguage ?? getInitialLanguage();
+    const fromUrl = languageFromLocation();
+    const next = initialLanguage ?? fromUrl ?? getInitialLanguage();
     applyDocumentLang(next);
     return next;
   });
-  const manualOverrideRef = useRef(Boolean(getStoredLanguage()));
+  const manualOverrideRef = useRef(Boolean(languageFromLocation() || getStoredLanguage()));
 
   useEffect(() => {
     applyDocumentLang(language);
@@ -50,6 +61,7 @@ export function LanguageProvider({ children, initialLanguage }) {
   const value = useMemo(() => {
     const setLanguage = (next) => {
       if (next !== "en" && next !== "vi") return;
+      if (next === language) return;
       manualOverrideRef.current = true;
       persistLanguage(next);
       applyDocumentLang(next);

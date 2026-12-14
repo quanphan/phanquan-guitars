@@ -11,6 +11,9 @@ import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { getPublicProduct, loadCatalogNameMap } from "../services/publicProductService.js";
 import { contactPagePath } from "../services/contactInquiry.js";
 import { toPublicInstrument } from "../services/productView.js";
+import Seo from "../components/Seo.jsx";
+import { productJsonLd } from "../seo/jsonLd.js";
+import { absoluteUrl, publicSiteUrl } from "../seo/site.js";
 
 export default function GuitarDetail() {
   const { id } = useParams();
@@ -77,8 +80,29 @@ export default function GuitarDetail() {
     );
   }
 
+  const origin = publicSiteUrl();
+  const path = `/guitars/${guitar.id}`;
   return (
     <article className="page-end bg-charcoal">
+      <Seo
+        title={guitar.name}
+        description={guitar.description || t("seo.guitarDetail.description")}
+        image={guitar.images?.[0]?.src}
+        breadcrumbs={[
+          { name: t("nav.home"), path: "/" },
+          { name: t("nav.guitars"), path: "/guitars" },
+          { name: guitar.name, path },
+        ]}
+        jsonLd={productJsonLd({
+          name: guitar.name,
+          description: guitar.description,
+          images: (guitar.images || []).map((item) => item.src).filter(Boolean),
+          url: absoluteUrl(path, origin),
+          price: guitar.price,
+          currency: guitar.currency,
+          availability: guitar.availability,
+        })}
+      />
       <div className="page-start mx-auto max-w-7xl px-6 lg:px-10">
         <BackLink to="/guitars" label={t("guitars.detail.back")} />
       </div>

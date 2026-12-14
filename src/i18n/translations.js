@@ -2658,6 +2658,80 @@ export const translations = {
         description: "Start a conversation about a custom build, an available instrument, or an idea.",
       },
     },
+    seo: {
+      fallback: {
+        title: "PhanQuan Guitars",
+        description: "Handmade custom electric guitars built to order in Vietnam.",
+      },
+      home: {
+        title: "PhanQuan Guitars | Handmade Custom Electric Guitars",
+        description:
+          "Boutique handmade custom electric guitars from a Vietnam workshop. Commission a custom guitar or browse instruments built to order.",
+      },
+      guitars: {
+        title: "Custom Guitars",
+        description:
+          "Explore handmade custom electric guitars and series from PhanQuan Guitars. Each instrument is designed with the player and built in the workshop.",
+      },
+      guitarDetail: {
+        title: "Custom Guitar",
+        description: "A handmade custom electric guitar from PhanQuan Guitars.",
+      },
+      seriesDetail: {
+        title: "Guitar Series",
+        description: "A handmade guitar series from the PhanQuan Guitars workshop.",
+      },
+      inStock: {
+        title: "Guitars In Stock",
+        description: "Available handmade guitars ready for players. View current instruments from the workshop.",
+      },
+      stockDetail: {
+        title: "Available Guitar",
+        description: "A handmade guitar currently available from PhanQuan Guitars.",
+      },
+      services: {
+        title: "Guitar Services",
+        description:
+          "Guitar setup, fretwork, refinishing, restoration, and workshop services from PhanQuan Guitars.",
+      },
+      serviceDetail: {
+        title: "Guitar Workshop Service",
+        description: "Workshop guitar service from PhanQuan Guitars, including setup, repair, and restoration work.",
+      },
+      gallery: {
+        title: "Workshop Journal",
+        description: "Workshop photography and finished handmade guitars from PhanQuan Guitars.",
+      },
+      galleryDetail: {
+        title: "Journal",
+        description: "Workshop notes and photographs from PhanQuan Guitars.",
+      },
+      customBuild: {
+        title: "Custom Guitar Builder",
+        description:
+          "Design a handmade custom electric guitar with the PhanQuan Guitars build wizard and send it to the workshop.",
+      },
+      buildProcess: {
+        title: "Guitar Build Process",
+        description: "How PhanQuan Guitars builds handmade custom instruments, from wood selection to finish.",
+      },
+      howToBuild: {
+        title: "How to Build Your Custom Guitar",
+        description: "A guide to using the custom guitar builder and sending a configuration to the workshop.",
+      },
+      about: {
+        title: "About the Workshop",
+        description: "The story of PhanQuan Guitars: a Vietnam workshop making handmade custom electric guitars.",
+      },
+      contact: {
+        title: "Contact the Workshop",
+        description: "Talk with PhanQuan Guitars about a custom guitar, an in-stock instrument, or workshop service.",
+      },
+      notFound: {
+        title: "Page not found",
+        description: "This page is not available. Return to PhanQuan Guitars to continue.",
+      },
+    },
     socialChat: {
       facebook: "Chat via Facebook",
       zalo: "Chat via Zalo",
@@ -5323,6 +5397,80 @@ export const translations = {
       contact: {
         title: "Liên hệ",
         description: "Bắt đầu trao đổi về custom build, đàn có sẵn, hoặc một ý tưởng.",
+      },
+    },
+    seo: {
+      fallback: {
+        title: "PhanQuan Guitars",
+        description: "Đàn guitar điện custom thủ công, đặt làm tại xưởng Việt Nam.",
+      },
+      home: {
+        title: "PhanQuan Guitars | Đàn guitar điện custom thủ công",
+        description:
+          "Xưởng guitar boutique tại Việt Nam. Đặt đàn guitar custom handmade hoặc xem nhạc cụ thiết kế theo yêu cầu.",
+      },
+      guitars: {
+        title: "Đàn guitar custom",
+        description:
+          "Khám phá đàn guitar điện handmade và các series của PhanQuan Guitars. Mỗi cây đàn được thiết kế theo người chơi và làm tại xưởng.",
+      },
+      guitarDetail: {
+        title: "Đàn guitar custom",
+        description: "Đàn guitar điện handmade custom từ xưởng PhanQuan Guitars.",
+      },
+      seriesDetail: {
+        title: "Series guitar",
+        description: "Một series guitar thủ công từ xưởng PhanQuan Guitars.",
+      },
+      inStock: {
+        title: "Đàn guitar có sẵn",
+        description: "Đàn guitar handmade đang có sẵn. Xem nhạc cụ hiện có từ xưởng.",
+      },
+      stockDetail: {
+        title: "Đàn guitar có sẵn",
+        description: "Một cây đàn handmade đang có tại PhanQuan Guitars.",
+      },
+      services: {
+        title: "Dịch vụ sửa chữa guitar",
+        description:
+          "Setup, xử lý phím, sơn lại, phục chế và các dịch vụ xưởng guitar của PhanQuan Guitars.",
+      },
+      serviceDetail: {
+        title: "Dịch vụ xưởng guitar",
+        description: "Dịch vụ xưởng của PhanQuan Guitars: setup, sửa chữa và phục chế đàn guitar.",
+      },
+      gallery: {
+        title: "Journal xưởng",
+        description: "Hình ảnh xưởng và đàn guitar handmade đã hoàn thiện của PhanQuan Guitars.",
+      },
+      galleryDetail: {
+        title: "Journal",
+        description: "Ghi chép và hình ảnh từ xưởng PhanQuan Guitars.",
+      },
+      customBuild: {
+        title: "Thiết kế guitar custom",
+        description:
+          "Thiết kế đàn guitar điện handmade với wizard Custom Build và gửi cấu hình tới xưởng PhanQuan Guitars.",
+      },
+      buildProcess: {
+        title: "Quy trình làm guitar",
+        description: "Cách PhanQuan Guitars chế tác đàn guitar custom thủ công, từ chọn gỗ đến hoàn thiện.",
+      },
+      howToBuild: {
+        title: "Hướng dẫn tạo đàn guitar custom",
+        description: "Cách dùng công cụ thiết kế guitar custom và gửi cấu hình tới xưởng.",
+      },
+      about: {
+        title: "Về xưởng",
+        description: "Câu chuyện PhanQuan Guitars: xưởng tại Việt Nam làm đàn guitar điện custom thủ công.",
+      },
+      contact: {
+        title: "Liên hệ xưởng",
+        description: "Trao đổi với PhanQuan Guitars về đàn custom, đàn có sẵn, hoặc dịch vụ xưởng.",
+      },
+      notFound: {
+        title: "Không tìm thấy trang",
+        description: "Trang này không còn. Quay lại PhanQuan Guitars để tiếp tục.",
       },
     },
     socialChat: {

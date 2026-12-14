@@ -55,7 +55,9 @@ export default function Guitars() {
           title={t("pages.guitars.title")}
           description={t("guitars.hero.description")}
         />
-      ) : null}
+      ) : (
+        <h1 className="sr-only">{t("pages.guitars.title")}</h1>
+      )}
       <GuitarSeriesSection series={series} status={seriesStatus} onRetry={retrySeries} />
       <section id="collection" className="scroll-mt-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-10">

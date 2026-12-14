@@ -100,7 +100,11 @@ export function takeProductImageFiles(fileList, currentCount, seenKeys = new Set
 export function uniqueImagePaths(paths, max = PRODUCT_IMAGE_MAX) {
   const seen = new Set();
   const next = [];
-  const list = Array.isArray(paths) ? paths : [];
+  const list = Array.isArray(paths)
+    ? paths
+    : Array.isArray(paths?.images)
+      ? paths.images
+      : [];
   for (const item of list) {
     const path = typeof item === "string" ? item.trim() : "";
     if (!path || seen.has(path)) continue;

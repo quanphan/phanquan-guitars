@@ -54,29 +54,6 @@ function expertiseImage(locale, field, ready) {
   });
 }
 
-function usePageMeta(title, description) {
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    const previousTitle = document.title;
-    document.title = title;
-    let meta = document.querySelector('meta[name="description"]');
-    const created = !meta;
-    if (!meta) {
-      meta = document.createElement("meta");
-      meta.setAttribute("name", "description");
-      document.head.appendChild(meta);
-    }
-    const previousDescription = meta.getAttribute("content");
-    meta.setAttribute("content", description);
-    return () => {
-      document.title = previousTitle;
-      if (created) meta.remove();
-      else if (previousDescription == null) meta.remove();
-      else meta.setAttribute("content", previousDescription);
-    };
-  }, [description, title]);
-}
-
 function categoryCopy(category, language, t) {
   const key = category.fallbackKey || categoryFallbackKey(category.slug);
   const locale = serviceLocale(category, language);
@@ -93,8 +70,6 @@ export default function Services() {
   const { t, language } = useLanguage();
   const [categories, setCategories] = useState([]);
   const [categoriesReady, setCategoriesReady] = useState(false);
-
-  usePageMeta(t("services.meta.title"), t("services.meta.description"));
 
   useEffect(() => {
     let cancelled = false;

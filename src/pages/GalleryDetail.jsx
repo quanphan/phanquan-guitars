@@ -7,6 +7,9 @@ import GalleryMediaPlayer from "../components/gallery/GalleryMediaPlayer.jsx";
 import { galleryPostCopy, orderedGalleryMedia } from "../data/gallery.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { getPublicGalleryPost } from "../services/galleryService.js";
+import Seo from "../components/Seo.jsx";
+import { articleJsonLd } from "../seo/jsonLd.js";
+import { absoluteUrl, publicSiteUrl } from "../seo/site.js";
 
 export default function GalleryDetail() {
   const { id } = useParams();
@@ -71,6 +74,22 @@ export default function GalleryDetail() {
 
   return (
     <section className="page-end">
+      <Seo
+        title={copy.title}
+        description={copy.excerpt || t("seo.galleryDetail.description")}
+        breadcrumbs={[
+          { name: t("nav.home"), path: "/" },
+          { name: t("nav.gallery"), path: "/gallery" },
+          { name: copy.title, path: `/gallery/${id}` },
+        ]}
+        jsonLd={articleJsonLd({
+          headline: copy.title,
+          description: copy.excerpt,
+          url: absoluteUrl(`/gallery/${id}`, publicSiteUrl()),
+          datePublished: post.publishedAt || undefined,
+          dateModified: post.updatedAt || undefined,
+        })}
+      />
       <PageHeader eyebrow={t("gallery.eyebrow")} title={copy.title} description={copy.excerpt || undefined}>
         <div className="mt-8">
           <BackLink to="/gallery" label={t("gallery.title")} />

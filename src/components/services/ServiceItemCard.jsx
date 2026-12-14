@@ -128,7 +128,7 @@ export default function ServiceItemCard({ item, categorySlug }) {
       <CatalogCardShell>
         <ServiceItemMedia paths={imagePaths} alt={heading} />
         <div className={`${catalogCard.copy} flex-1 pb-5`}>
-          <h2 className="line-clamp-2 min-h-[2.5em] font-display text-2xl leading-tight tracking-wide text-ivory sm:min-h-[2.4em] sm:text-3xl">
+          <h2 className="line-clamp-2 min-h-[2.6em] font-display text-2xl leading-tight tracking-wide text-ivory sm:text-3xl">
             {heading}
           </h2>
           <p

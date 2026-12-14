@@ -11,6 +11,9 @@ import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { getPublicProduct, loadCatalogNameMap } from "../services/publicProductService.js";
 import { contactPagePath } from "../services/contactInquiry.js";
 import { toPublicInstrument } from "../services/productView.js";
+import Seo from "../components/Seo.jsx";
+import { productJsonLd } from "../seo/jsonLd.js";
+import { absoluteUrl, publicSiteUrl } from "../seo/site.js";
 
 export default function StockDetail() {
   const { slug } = useParams();
@@ -84,8 +87,29 @@ export default function StockDetail() {
     productRef: item.name,
   });
 
+  const origin = publicSiteUrl();
+  const path = `/in-stock/${item.slug || item.id}`;
   return (
     <article className="page-end bg-charcoal">
+      <Seo
+        title={item.name}
+        description={item.description || t("seo.stockDetail.description")}
+        image={item.images?.[0]?.src}
+        breadcrumbs={[
+          { name: t("nav.home"), path: "/" },
+          { name: t("nav.inStock"), path: "/in-stock" },
+          { name: item.name, path },
+        ]}
+        jsonLd={productJsonLd({
+          name: item.name,
+          description: item.description,
+          images: (item.images || []).map((entry) => entry.src).filter(Boolean),
+          url: absoluteUrl(path, origin),
+          price: item.price,
+          currency: item.currency,
+          availability: item.availability,
+        })}
+      />
       <div className="page-start mx-auto max-w-7xl px-6 lg:px-10">
         <BackLink to="/in-stock" label={t("stock.detail.back")} />
       </div>

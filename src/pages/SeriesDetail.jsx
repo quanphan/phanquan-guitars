@@ -8,6 +8,7 @@ import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { seriesCardCopy } from "../services/guitarSeries.js";
 import { toPublicInstrument } from "../services/productView.js";
 import { getPublicSeries, listPublicProductsForSeries, loadCatalogNameMap } from "../services/publicProductService.js";
+import Seo from "../components/Seo.jsx";
 
 export default function SeriesDetail() {
   const { slug } = useParams();
@@ -95,6 +96,16 @@ export default function SeriesDetail() {
 
       {status === "ready" && series ? (
         <>
+          <Seo
+            title={series.name}
+            description={series.shortDescription || series.description || t("seo.seriesDetail.description")}
+            image={image}
+            breadcrumbs={[
+              { name: t("nav.home"), path: "/" },
+              { name: t("nav.guitars"), path: "/guitars" },
+              { name: series.name, path: `/series/${slug}` },
+            ]}
+          />
           <section className="mx-auto mt-10 grid max-w-7xl gap-10 px-6 lg:mt-14 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-start lg:gap-16 lg:px-10">
             <div className="overflow-hidden border border-white/8 bg-ink">
               <FitImage src={image} alt={series.name} fit="contain" frameClassName="aspect-[4/5] w-full" />

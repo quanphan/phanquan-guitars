@@ -8,6 +8,10 @@ import { PRODUCT_GRID_BREAKPOINTS } from "../data/catalogGrid.js";
 import { categoryFallbackKey, serviceLocale } from "../data/services.js";
 import { useLanguage } from "../i18n/LanguageContext.jsx";
 import { getPublicServiceCategory } from "../services/serviceCatalog.js";
+import Seo from "../components/Seo.jsx";
+import { serviceJsonLd } from "../seo/jsonLd.js";
+import { absoluteUrl, publicSiteUrl } from "../seo/site.js";
+import { mediaUrl } from "../config/api.js";
 
 export default function ServiceCategory() {
   const { slug } = useParams();
@@ -53,8 +57,25 @@ export default function ServiceCategory() {
   const title = locale.name || (key ? t(`services.items.${key}.title`) : slug);
   const description = locale.description || "";
 
+  const path = `/services/${slug}`;
   return (
     <>
+      <Seo
+        title={title}
+        description={description || t("seo.serviceDetail.description")}
+        image={category?.imagePath ? mediaUrl(category.imagePath) : undefined}
+        breadcrumbs={[
+          { name: t("nav.home"), path: "/" },
+          { name: t("nav.services"), path: "/services" },
+          { name: title, path },
+        ]}
+        jsonLd={serviceJsonLd({
+          name: title,
+          description: description || t("seo.serviceDetail.description"),
+          url: absoluteUrl(path, publicSiteUrl()),
+          image: category?.imagePath ? mediaUrl(category.imagePath) : undefined,
+        })}
+      />
       <PageHeader title={title} description={description || t("services.detail.intro")}>
         <div className="mt-8">
           <Link to="/services" className="text-[11px] uppercase tracking-[0.22em] text-gold hover:text-gold-light">

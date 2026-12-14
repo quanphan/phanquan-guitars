@@ -175,8 +175,11 @@ export default function ServiceItemEditor() {
           {t("admin.services.visible")}
         </label>
         <ProductImagesField
-          images={form.imagePaths}
-          onChange={({ images }) => setField("imagePaths", images)}
+          images={Array.isArray(form.imagePaths) ? form.imagePaths : []}
+          onChange={(next) => {
+            const paths = Array.isArray(next) ? next : Array.isArray(next?.images) ? next.images : [];
+            setField("imagePaths", paths);
+          }}
           upload={(file) => uploadAdminImage(authorizedFormRequest, { file, scope: "services" })}
           disabled={!canWrite}
           canUpload={hasPermission("uploads.write")}

@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://example.com/</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/" />
+  </url>
+  <url>
+    <loc>https://example.com/?lang=vi</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/" />
+  </url>
+  <url>
+    <loc>https://example.com/guitars</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/guitars" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/guitars?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/guitars" />
+  </url>
+  <url>
+    <loc>https://example.com/guitars?lang=vi</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/guitars" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/guitars?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/guitars" />
+  </url>
+  <url>
+    <loc>https://example.com/in-stock</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/in-stock" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/in-stock?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/in-stock" />
+  </url>
+  <url>
+    <loc>https://example.com/in-stock?lang=vi</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/in-stock" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/in-stock?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/in-stock" />
+  </url>
+  <url>
+    <loc>https://example.com/services</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/services" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/services?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/services" />
+  </url>
+  <url>
+    <loc>https://example.com/services?lang=vi</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/services" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/services?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/services" />
+  </url>
+  <url>
+    <loc>https://example.com/services/guitar-repair</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/services/guitar-repair" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/services/guitar-repair?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/services/guitar-repair" />
+  </url>
+  <url>
+    <loc>https://example.com/services/guitar-repair?lang=vi</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/services/guitar-repair" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/services/guitar-repair?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/services/guitar-repair" />
+  </url>
+  <url>
+    <loc>https://example.com/services/tools-equipment</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/services/tools-equipment" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/services/tools-equipment?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/services/tools-equipment" />
+  </url>
+  <url>
+    <loc>https://example.com/services/tools-equipment?lang=vi</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/services/tools-equipment" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/services/tools-equipment?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/services/tools-equipment" />
+  </url>
+  <url>
+    <loc>https://example.com/gallery</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/gallery" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/gallery?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/gallery" />
+  </url>
+  <url>
+    <loc>https://example.com/gallery?lang=vi</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/gallery" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/gallery?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/gallery" />
+  </url>
+  <url>
+    <loc>https://example.com/custom-build</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/custom-build" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/custom-build?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/custom-build" />
+  </url>
+  <url>
+    <loc>https://example.com/custom-build?lang=vi</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/custom-build" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/custom-build?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/custom-build" />
+  </url>
+  <url>
+    <loc>https://example.com/build-process</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/build-process" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/build-process?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/build-process" />
+  </url>
+  <url>
+    <loc>https://example.com/build-process?lang=vi</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/build-process" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/build-process?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/build-process" />
+  </url>
+  <url>
+    <loc>https://example.com/how-to-build</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/how-to-build" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/how-to-build?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/how-to-build" />
+  </url>
+  <url>
+    <loc>https://example.com/how-to-build?lang=vi</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/how-to-build" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/how-to-build?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/how-to-build" />
+  </url>
+  <url>
+    <loc>https://example.com/about</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/about" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/about?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/about" />
+  </url>
+  <url>
+    <loc>https://example.com/about?lang=vi</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/about" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/about?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/about" />
+  </url>
+  <url>
+    <loc>https://example.com/contact</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/contact" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/contact?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/contact" />
+  </url>
+  <url>
+    <loc>https://example.com/contact?lang=vi</loc>
+    <lastmod>2026-12-13</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://example.com/contact" />
+    <xhtml:link rel="alternate" hreflang="vi" href="https://example.com/contact?lang=vi" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://example.com/contact" />
+  </url>
+</urlset>

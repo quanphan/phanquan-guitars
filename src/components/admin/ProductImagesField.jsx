@@ -122,6 +122,7 @@ export default function ProductImagesField({
     setBusy(true);
 
     const nextPaths = paths.slice();
+    try {
     for (const item of created) {
       try {
         const prepared = await fileForProductUpload(item.file);
@@ -155,6 +156,9 @@ export default function ProductImagesField({
         patchDraft(item.id, { status: "error", error: "failure" });
         setError("failure");
       }
+    }
+    } catch {
+      setError("failure");
     }
     setBusy(false);
   }
@@ -223,7 +227,7 @@ export default function ProductImagesField({
       {canUpload ? (
         <div className="mt-3">
           <label
-            className={`relative inline-flex overflow-hidden border border-gold/70 px-4 py-2 text-[11px] uppercase tracking-[0.18em] text-ivory ${
+            className={`inline-flex border border-gold/70 px-4 py-2 text-[11px] uppercase tracking-[0.18em] text-ivory ${
               pickerDisabled ? "cursor-not-allowed opacity-40" : "cursor-pointer hover:bg-gold/10"
             }`}
           >
@@ -232,7 +236,7 @@ export default function ProductImagesField({
               type="file"
               accept={PRODUCT_IMAGE_ACCEPT}
               multiple
-              className="absolute inset-0 cursor-pointer opacity-0"
+              className="sr-only"
               disabled={pickerDisabled}
               onChange={(event) => void onPick(event)}
             />

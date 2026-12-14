@@ -14,7 +14,7 @@ export default function Hero() {
           src={heroBurlBass}
           srcSet={`${heroBurlBassSm} 900w, ${heroBurlBass} 956w`}
           sizes="100vw"
-          alt=""
+          alt={t("home.hero.imageAlt")}
           width={956}
           height={1276}
           fetchPriority="high"
@@ -24,8 +24,6 @@ export default function Hero() {
         />
         <div className="absolute inset-0 bg-gradient-to-r from-charcoal via-charcoal/80 to-transparent" />
       </div>
-      <span className="sr-only">{t("home.hero.imageAlt")}</span>
-
       <div className="relative z-10 mx-auto flex min-h-[100svh] w-full min-w-0 max-w-7xl flex-col justify-end px-6 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-32 lg:justify-center lg:px-10 lg:pb-20">
         <Reveal className="w-full min-w-0 max-w-2xl">
           <p className="max-w-full text-[11px] uppercase tracking-[0.18em] text-gold sm:tracking-[0.36em]">
