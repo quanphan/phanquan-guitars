@@ -22,6 +22,7 @@ import AdminFooterQuickLinks from "./pages/admin/AdminFooterQuickLinks.jsx";
 import FooterQuickLinkEditor from "./pages/admin/FooterQuickLinkEditor.jsx";
 import AdminPageContent from "./pages/admin/AdminPageContent.jsx";
 import AdminServices from "./pages/admin/AdminServices.jsx";
+import AdminAnalytics from "./pages/admin/AdminAnalytics.jsx";
 import ServiceCategoryEditor from "./pages/admin/ServiceCategoryEditor.jsx";
 import ServiceItemEditor from "./pages/admin/ServiceItemEditor.jsx";
 import AdminMessages from "./pages/admin/AdminMessages.jsx";
@@ -92,6 +93,7 @@ export default function App() {
           <Route path="/admin/settings/footer-links/:id" element={<FooterQuickLinkEditor />} />
           <Route path="/admin/page-content" element={<AdminPageContent />} />
           <Route path="/admin/services" element={<AdminServices />} />
+          <Route path="/admin/analytics" element={<AdminAnalytics />} />
           <Route path="/admin/services/categories/new" element={<ServiceCategoryEditor />} />
           <Route path="/admin/services/categories/:id" element={<ServiceCategoryEditor />} />
           <Route path="/admin/services/items/new" element={<ServiceItemEditor />} />

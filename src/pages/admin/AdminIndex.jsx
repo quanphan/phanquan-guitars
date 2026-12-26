@@ -9,6 +9,7 @@ const FALLBACKS = [
   ["messages.read", "/admin/messages"],
   ["pages.read", "/admin/page-content"],
   ["services.read", "/admin/services"],
+  ["analytics.read", "/admin/analytics"],
   ["brand.read", "/admin/settings/brand"],
   ["footerLinks.read", "/admin/settings/footer-links"],
 ];

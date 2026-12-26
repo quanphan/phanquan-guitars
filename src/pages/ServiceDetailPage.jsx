@@ -63,7 +63,6 @@ export default function ServiceDetailPage({ item, category, related = [] }) {
   const { addItem } = useCart();
   const price = useMemo(() => resolveServiceItemPrice(item, selected), [item, selected]);
   const imageUrl = hero ? mediaUrl(hero) : undefined;
-  const aboutHtml = copy.introduction || copy.html;
   const includedHtml = copy.included;
   const materialsHtml = copy.materials;
   const showMaterials = Boolean(materialsHtml) || groups.length > 0;
@@ -122,14 +121,6 @@ export default function ServiceDetailPage({ item, category, related = [] }) {
             decoding="async"
           />
         </div>
-      ) : null}
-
-      {aboutHtml ? (
-        <Section title={t("services.page.about")}>
-          <div className="max-w-3xl">
-            <ServiceHtml html={aboutHtml} />
-          </div>
-        </Section>
       ) : null}
 
       {includedHtml ? (

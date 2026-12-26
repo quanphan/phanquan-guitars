@@ -8,6 +8,7 @@ export const PERMISSION_GROUPS = [
   { id: "footerLinks", keys: ["footerLinks.read", "footerLinks.create", "footerLinks.update", "footerLinks.delete"] },
   { id: "pages", keys: ["pages.read", "pages.update", "pages.publish"] },
   { id: "services", keys: ["services.read", "services.create", "services.update", "services.delete"] },
+  { id: "analytics", keys: ["analytics.read"] },
   { id: "uploads", keys: ["uploads.upload", "uploads.delete"] },
   { id: "roles", keys: ["roles.read", "roles.update"] },
 ];
@@ -102,7 +103,8 @@ export const DEFAULT_ADMIN_PERMISSIONS = ADMIN_ASSIGNABLE.filter(
     permission.startsWith("footerLinks.") ||
     permission.startsWith("pages.") ||
     permission.startsWith("services.") ||
-    permission.startsWith("customBuild."),
+    permission.startsWith("customBuild.") ||
+    permission.startsWith("analytics."),
 );
 
 export const MANAGEABLE_ROLES = ["admin", "editor", "custom", "customer"];

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { plainTextToEditorHtml, sanitizeEditorHtml } from "../../data/editorHtml.js";
 import { errorFieldClass, fieldClass } from "../auth/Field.jsx";
 
 export default function HtmlEditor({
@@ -14,14 +15,39 @@ export default function HtmlEditor({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    if (document.activeElement === el) return;
-    const next = value || "";
+    if (!el || document.activeElement === el) return;
+    const next = sanitizeEditorHtml(value || "");
     if (el.innerHTML !== next) el.innerHTML = next;
   }, [value]);
 
   function emit() {
-    onChange(ref.current?.innerHTML || "");
+    onChange(sanitizeEditorHtml(ref.current?.innerHTML || ""));
+  }
+
+  function onPaste(event) {
+    if (disabled) return;
+    const data = event.clipboardData;
+    if (!data) return;
+    const html = data.getData("text/html");
+    const text = data.getData("text/plain");
+    const clean = sanitizeEditorHtml(html) || plainTextToEditorHtml(text);
+    if (!clean) return;
+    event.preventDefault();
+    ref.current?.focus();
+    document.execCommand("insertHTML", false, clean);
+    const el = ref.current;
+    if (!el) return;
+    const next = sanitizeEditorHtml(el.innerHTML);
+    if (el.innerHTML !== next) {
+      el.innerHTML = next;
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+    }
+    onChange(next);
   }
 
   function command(name) {
@@ -58,7 +84,8 @@ export default function HtmlEditor({
         suppressContentEditableWarning
         onInput={emit}
         onBlur={emit}
-        className={`${error ? errorFieldClass : fieldClass} mt-2 min-h-40 whitespace-pre-wrap`}
+        onPaste={onPaste}
+        className={`${error ? errorFieldClass : fieldClass} mt-2 min-h-40 whitespace-pre-wrap break-words text-ivory [&_*]:static! [&_*]:inset-auto! [&_*]:h-auto! [&_*]:max-h-none! [&_*]:min-h-0! [&_*]:max-w-full [&_*]:bg-transparent! [&_*]:text-inherit! [&_*]:opacity-100!`}
       />
       {hint ? <p className="mt-2 text-xs text-muted">{hint}</p> : null}
       {error ? (

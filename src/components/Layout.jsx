@@ -1,5 +1,6 @@
 import { Outlet } from "react-router-dom";
 import Analytics from "./Analytics.jsx";
+import PageViewTracker from "./PageViewTracker.jsx";
 import Footer from "./Footer.jsx";
 import LanguageUrlSync from "./LanguageUrlSync.jsx";
 import Navbar from "./Navbar.jsx";
@@ -13,6 +14,7 @@ export default function Layout() {
       <LanguageUrlSync />
       <SeoManager />
       <Analytics />
+      <PageViewTracker />
       <Navbar />
       <main className="min-w-0">
         <Outlet />

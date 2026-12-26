@@ -12,6 +12,7 @@ const tabs = [
   { to: "/admin/settings/footer-links", key: "admin.tabs.footerLinks", permission: "footerLinks.read" },
   { to: "/admin/page-content", key: "admin.tabs.pageContent", permission: "pages.read" },
   { to: "/admin/services", key: "admin.tabs.services", permission: "services.read" },
+  { to: "/admin/analytics", key: "admin.tabs.analytics", permission: "analytics.read" },
 ];
 
 export default function AdminTabs() {

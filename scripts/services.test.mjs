@@ -14,6 +14,7 @@ import {
 } from "../src/data/services.js";
 import { tFor } from "../src/i18n/translations.js";
 import { safeServiceHtml } from "../src/data/services.js";
+import { plainTextToEditorHtml, sanitizeEditorHtml } from "../src/data/editorHtml.js";
 
 test("Services sits immediately after In Stock in the primary nav", () => {
   const paths = PRIMARY_NAV_LINKS.map((link) => link.to);
@@ -60,6 +61,17 @@ test("Services listing has three bilingual categories and Details/Contact labels
 
 test("service HTML display strips script tags", () => {
   assert.equal(safeServiceHtml("<p>Ok</p><script>alert(1)</script>").includes("script"), false);
+});
+
+test("pasted service HTML keeps the text and drops styles that hide it", () => {
+  const pasted = `<meta charset="utf-8"><span style="color:#000000;background-color:#ffffff;font-size:11pt">Khôi phục cảm giác chơi</span><div style="position:absolute;height:800px;color:#000"></div><p style="color:rgb(0,0,0)">Đoạn hai</p>`;
+  const clean = sanitizeEditorHtml(pasted);
+  assert.match(clean, /Khôi phục cảm giác chơi/);
+  assert.match(clean, /<p>Đoạn hai<\/p>/);
+  assert.equal(clean.includes("color"), false);
+  assert.equal(clean.includes("position"), false);
+  assert.equal(clean.includes("800px"), false);
+  assert.equal(plainTextToEditorHtml("Một\n\nHai"), "<p>Một</p><p>Hai</p>");
 });
 
 test("service item prices use combination, then a single value override, then the default", () => {

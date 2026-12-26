@@ -1,7 +1,7 @@
-const SCRIPT = /<script[\s\S]*?>[\s\S]*?<\/script>/gi;
+import { sanitizeEditorHtml } from "./editorHtml.js";
 
 export function safeServiceHtml(value) {
-  return String(value || "").replace(SCRIPT, "").trim();
+  return sanitizeEditorHtml(value);
 }
 
 export function serviceHtmlPreviewText(html) {
